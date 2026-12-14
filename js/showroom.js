@@ -2,6 +2,7 @@
 // coloured by availability, an apartment's page with its plan, and the flat itself to walk
 // through and look out of, all under one time-of-day bar.
 import * as THREE from 'three';
+import { SHADOW_SIZE, sizeRenderer } from './quality.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { useSite, satelliteGround } from './geo.js';
@@ -61,7 +62,6 @@ const root = $('sr');
 
 const aerial = $('aerial');
 const renderer = new THREE.WebGLRenderer({ canvas: aerial, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -83,7 +83,9 @@ const camera = new THREE.PerspectiveCamera(38, 1, 2, 24000);
 const hemi = new THREE.HemisphereLight(0xcfe0ff, 0x8a8478, 1.9);
 const sun = new THREE.DirectionalLight(0xfff1dc, 2.4);
 sun.castShadow = true;
-sun.shadow.mapSize.set(4096, 4096);
+sun.shadow.mapSize.set(SHADOW_SIZE, SHADOW_SIZE);
+sun.shadow.autoUpdate = false;
+sun.shadow.needsUpdate = true;
 Object.assign(sun.shadow.camera, { left: -190, right: 190, top: 190, bottom: -190, near: 50, far: 1300 });
 sun.shadow.bias = -0.0005;
 sun.shadow.normalBias = 0.4;
@@ -107,7 +109,7 @@ scene.add(ground);
 const city = buildCity(scene, site, ground.userData.rings);
 const vodno = buildVodno(scene, site.vodno);
 const blocks = buildBlocks(scene, site);
-const grounds = buildGrounds(scene, site);
+const grounds = buildGrounds(scene, site, () => { sun.shadow.needsUpdate = true; });
 
 // The apartments on the facade: the eight of type 2T1 in colour, their neighbours faintly.
 const cellGroup = new THREE.Group();
@@ -204,6 +206,7 @@ function lightAerial(hour, season) {
   sun.intensity = look.lightIntensity;
   sun.position.copy(look.lightDir).multiplyScalar(600);
   sun.castShadow = look.lightIntensity > 0.05;
+  sun.shadow.needsUpdate = true;
   for (const wall of city.walls) wall.emissiveIntensity = 1.3 * look.night;
   vodno.material.color.copy(tmpColor.copy(look.fog).lerp(look.zenith, 0.35).multiplyScalar(1.05));
   blocks.setNight(look.night);
@@ -739,7 +742,7 @@ function resize() {
   const w = aerial.clientWidth;
   const hgt = aerial.clientHeight;
   if (!w || !hgt) return;
-  renderer.setSize(w, hgt, false);
+  sizeRenderer(renderer, w, hgt);
   camera.aspect = w / hgt;
   camera.updateProjectionMatrix();
 }

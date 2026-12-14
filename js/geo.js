@@ -5,6 +5,7 @@
 // facade towards Vodno, y up.
 import * as THREE from 'three';
 import { googleKey } from './config.js';
+import { DETAILED, MOBILE } from './quality.js';
 
 // The hotel's frame is the default. Another site calls useSite() with the origin and axes
 // from its own data file before anything is built.
@@ -106,14 +107,15 @@ async function pickImagery() {
   }
 }
 
-// Phones get one ring fewer: the finest one is a 2816 px texture.
-const SMALL_DEVICE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+// Both the aerial view and the interior use the same location. Share the
+// canvases so entering a room never starts a second queue of identical tiles.
+const satelliteMaps = new Map();
 const DEFAULT_RINGS = [
   { z: 13, n: 5 }, // about 18 km across: the valley and Vodno
   { z: 16, n: 5 }, // about 2.3 km: Centar
-  { z: 18, n: SMALL_DEVICE ? 7 : 9 }, // about 1 km: the streets around the hotel
+  { z: 18, n: MOBILE ? 7 : 9 }, // about 1 km: the streets around the hotel
   // About 620 m at 22 cm a pixel, the finest imagery there is for Skopje.
-  ...(SMALL_DEVICE ? [] : [{ z: 19, n: 11 }]),
+  ...(DETAILED ? [{ z: 19, n: 11 }] : []),
 ];
 
 /**
@@ -132,15 +134,22 @@ export function satelliteGround({ material, rings = DEFAULT_RINGS, onAttribution
     const x0 = Math.floor(tileX(ORIGIN.lon, z)) - half;
     const y0 = Math.floor(tileY(ORIGIN.lat, z)) - half;
 
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = n * 256;
-    const g = canvas.getContext('2d');
-    g.fillStyle = '#4b5246';
-    g.fillRect(0, 0, canvas.width, canvas.height);
-    const map = new THREE.CanvasTexture(canvas);
-    map.colorSpace = THREE.SRGBColorSpace;
-    map.anisotropy = 16;
-    map.generateMipmaps = true;
+    const key = [z, x0, y0, n].join('/');
+    let map = satelliteMaps.get(key);
+    if (!map) {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = n * 256;
+      const g = canvas.getContext('2d');
+      g.fillStyle = '#4b5246';
+      g.fillRect(0, 0, canvas.width, canvas.height);
+      map = new THREE.CanvasTexture(canvas);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.anisotropy = 16;
+      satelliteMaps.set(key, map);
+      for (let j = 0; j < n; j++) {
+        for (let i = 0; i < n; i++) jobs.push({ z, x: x0 + i, y: y0 + j, px: i * 256, py: j * 256, g, map });
+      }
+    }
 
     // Corners of the ring, north-west first, in local metres.
     const corner = (tx, ty) => toLocal(tileLat(ty, z), tileLon(tx, z));
@@ -171,10 +180,6 @@ export function satelliteGround({ material, rings = DEFAULT_RINGS, onAttribution
         return [(tileX(lon, z) - x0) / n, 1 - (tileY(lat, z) - y0) / n];
       },
     };
-
-    for (let j = 0; j < n; j++) {
-      for (let i = 0; i < n; i++) jobs.push({ z, x: x0 + i, y: y0 + j, px: i * 256, py: j * 256, g, map });
-    }
   });
 
   imagery().then((src) => {
@@ -183,6 +188,8 @@ export function satelliteGround({ material, rings = DEFAULT_RINGS, onAttribution
     // the hotel outwards.
     const mid = (j) => Math.hypot(j.px - j.g.canvas.width / 2 + 128, j.py - j.g.canvas.height / 2 + 128);
     jobs.sort((a, b) => a.z - b.z || mid(a) - mid(b));
+    // Upload the large canvas in batches instead of regenerating mipmaps for every tile.
+    const dirty = new Set();
     let pending = 0;
     const next = () => {
       while (pending < 8 && jobs.length) {
@@ -193,7 +200,13 @@ export function satelliteGround({ material, rings = DEFAULT_RINGS, onAttribution
         img.decoding = 'async';
         img.onload = () => {
           job.g.drawImage(img, job.px, job.py, 256, 256);
-          job.map.needsUpdate = true;
+          if (!dirty.has(job.map)) {
+            dirty.add(job.map);
+            setTimeout(() => {
+              dirty.delete(job.map);
+              job.map.needsUpdate = true;
+            }, 120);
+          }
           pending -= 1;
           next();
         };

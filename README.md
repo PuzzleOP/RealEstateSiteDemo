@@ -46,11 +46,18 @@ Then open http://localhost:4173. Links can open one place directly:
 `hotel.html#room-310-inside` (that hotel room), `showroom.html#inside/A1-2-4/window` (the window
 view of the flat on floor 4), `property.html?p=cabin#stove` (a viewpoint of a listing).
 
-To host it, upload the folder as it is to any static host; there is no build step. The 3D
-models, textures, 360° photographs and rendered pictures come to about 350 MB. For the Tokyo example the host
+For production, run `npm run build` with Node 18 or later in a clean checkout and serve
+only `dist/`. The build splits the embedded tree textures so the browser only downloads
+the species in use. The source files still work with `npm start`. The 3D models, textures,
+360° photographs and rendered pictures come to about 350 MB. For the Tokyo example the host
 must serve two kinds of file that some hosts do not know: `.wasm`
 (`vendor/three/addons/libs/draco/gltf/draco_decoder.wasm`, as `application/wasm`) and `.b3dm`
 (the city tiles in `assets/tokyo/`, as `application/octet-stream`).
+
+The default tour uses 1K surfaces, 4K panoramas and a capped drawing buffer. For
+presentations, open `showroom.html?quality=high`, `hotel.html?quality=high` or
+`property.html?p=cabin&quality=high`. On supported desktops this restores 2K
+surfaces, 8K panoramas, the finest satellite layer and full-resolution shading.
 
 ## The demonstration listings
 
@@ -246,7 +253,7 @@ documentation and have not been run with a key yet. Never commit a key to this r
 | `js/survey.js` | Streams a surveyed 3D city (3D Tiles) into the scene |
 | `data/skycity.json`, `data/tokyo.json` | The two finder sites (built by `tools/build-skycity.py` and `tools/build-tokyo.py`; their OpenStreetMap extracts are in `tools/raw-skycity/` and `tools/raw-tokyo/`) |
 | `js/geo.js` | Local coordinate frame and satellite imagery tiles |
-| `js/textures.js` | Texture loading (2048 px on desktop, 1024 px on phones) |
+| `js/textures.js` | Texture loading (1024 px by default, 2048 px for high detail on desktop) |
 | `js/streetview.js`, `js/config.js` | Google Street View and the key setting |
 | `js/data.js`, `js/map.js` | Hotel facts, room layout, the Leaflet map |
 | `data/site.json` | Building footprints in metres from the hotel (built by `tools/build-data.py`) |

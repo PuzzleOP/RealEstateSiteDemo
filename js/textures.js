@@ -1,19 +1,16 @@
 // Photographic surface textures (all CC0, see assets/textures/CREDITS.txt) and helpers that
 // keep them at their real size on boxes and planes of any dimensions.
 import * as THREE from 'three';
+import { DETAILED } from './quality.js';
 
 const loader = new THREE.TextureLoader();
 const cache = new Map();
 
-// Desktops load the 2048 px copies in assets/textures/2k/ (every colour map, and the normal
-// maps of the plain surfaces); phones and low-memory devices keep the 1024 px set.
-const SHARP = !(typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches)
-  && (navigator.deviceMemory ?? 8) >= 4;
 const inSharpSet = (file) => file.endsWith('_color') || (file.endsWith('_normal') && !file.startsWith('facade_'));
 
 function load(file, srgb) {
   if (!cache.has(file)) {
-    const t = loader.load(`assets/textures/${SHARP && inSharpSet(file) ? '2k/' : ''}${file}.jpg`);
+    const t = loader.load(`assets/textures/${DETAILED && inSharpSet(file) ? '2k/' : ''}${file}.jpg`);
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.anisotropy = 16;
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;

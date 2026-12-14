@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>East Gate Living, Skopje: apartment presentation (concept)</title>
   <meta name="description" content="Pick an apartment on the building, open its floor plan, walk through it in 3D and see the view from its window at any time of day.">
-  <meta name="theme-color" content="#1b1d21">
-  <link rel="preload" href="vendor/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="theme-color" content="#071f2d">
+  <link rel="preload" href="vendor/fonts/montserrat-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/showroom.css">
   <script type="importmap">
@@ -26,7 +26,7 @@
 
     <header class="sr-top">
       <div class="sr-brand">
-        <a class="pp-back" href="index.html">All properties</a>
+        <div class="qw-line"><a class="qw" href="index.html" aria-label="QWERTY demonstrations, all the examples"><img src="assets/brand/qwerty-logo.png" alt="" width="622" height="112"></a><span class="qw-demo">Demonstration</span><a class="pp-back" href="index.html">All examples</a></div>
         <h1 id="title">East Gate Living</h1>
         <p id="subtitle">Belasica 2, Gazi Baba, Skopje</p>
       </div>
@@ -44,9 +44,7 @@
 
     <div class="sr-inside" id="inside" hidden>
       <p class="sr-hint" id="hint"></p>
-      <div class="sr-views sr-outside" id="designs" role="group" aria-label="The design the apartment is shown in"></div>
-      <div class="sr-views sr-outside" id="outside" role="group" aria-label="What is shown outside the windows"></div>
-      <div class="sr-views" id="views" role="group" aria-label="Places to stand in the apartment"></div>
+      <div class="dk" id="dock" role="group" aria-label="Where you stand, the design and the view outside"></div>
     </div>
 
     <nav class="sr-menu" id="menu" aria-label="Presentation">

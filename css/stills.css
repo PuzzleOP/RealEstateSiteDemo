@@ -1,0 +1,40 @@
+/* The towers as rendered pictures (stills.html). It sits on the showroom's layout and the
+   finder's apartment sheet; only what is its own is here. */
+
+.st-stage { position: absolute; inset: 0; background: #071f2d; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.st-stage.is-turning { cursor: grabbing; }
+.st-shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.22s ease; pointer-events: none; }
+.st-shot.is-on { opacity: 1; }
+
+/* The apartments on the picture: unseen until pointed at, coloured once a choice is made. */
+.st-flats { position: absolute; inset: 0; width: 100%; height: 100%; }
+.st-flats path { fill: var(--c); fill-opacity: 0; stroke: #fff; stroke-opacity: 0; stroke-width: 1.5; vector-effect: non-scaling-stroke; cursor: pointer; transition: fill-opacity 0.12s ease; }
+.st[data-asked] .st-flats path { fill-opacity: 0.6; }
+.st[data-asked] .st-flats path.is-held { fill-opacity: 0.34; }
+.st-flats path:hover, .st-flats path.is-on, .st[data-asked] .st-flats path:hover, .st[data-asked] .st-flats path.is-on { fill-opacity: 0.86; stroke-opacity: 1; }
+.st-stage.is-turning .st-flats { pointer-events: none; }
+.st-stage.is-turning .st-shot { transition: none; }
+
+.st-tip { position: absolute; z-index: 8; display: grid; max-width: 16rem; padding: 0.45rem 0.75rem 0.55rem; border-radius: var(--round); background: rgba(7, 31, 45, 0.95); color: var(--chalk); font-size: 0.8rem; line-height: 1.4; pointer-events: none; }
+.st-tip[hidden] { display: none; }
+.st-tip strong { font-family: var(--display); font-weight: 700; font-size: 1.3rem;  line-height: 1.15; }
+.st-tip span:last-child { color: var(--sun); }
+
+.st-legend { list-style: none; margin: 0; padding: 0.5rem 0.8rem; display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; align-self: start; border-radius: var(--round); background: rgba(7, 31, 45, 0.82); font-size: 0.8rem; color: var(--chalk); pointer-events: auto; }
+.st-legend li { display: flex; align-items: center; gap: 0.4rem; }
+.st-legend span { width: 0.7rem; height: 0.7rem; border-radius: 50%; }
+
+.st-foot { position: absolute; left: 0; right: 0; bottom: 2.6rem; z-index: 6; display: grid; justify-items: center; gap: 0.55rem; padding: 0 var(--gutter); pointer-events: none; }
+.st-hint { margin: 0; padding: 0.3rem 0.85rem; border-radius: 999px; background: rgba(7, 31, 45, 0.82); color: var(--chalk); font-size: var(--step--1); text-align: center; }
+/* With an apartment's sheet open on the right, the bar keeps clear of it. */
+@media (min-width: 901px) { .st:has(.fd-unit:not([hidden])) .st-foot { padding-right: calc(var(--gutter) * 2 + min(21rem, 100% - var(--gutter) * 2)); } }
+.stills .sr-credit { text-shadow: 0 0 6px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.9); }
+
+@media (max-width: 900px) {
+  .st-legend { display: none; }
+  .st-foot { bottom: 4.6rem; padding: 0 0.6rem; }
+  .st-hint { border-radius: var(--round); font-size: 0.78rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-shot, .st-flats path { transition: none; }
+}

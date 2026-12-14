@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cevahir Sky City, Skopje: apartment finder (concept)</title>
+  <meta name="description" content="Find an apartment on the tower itself: filter by bedrooms, size and floor, turn the building, open a floor, and stand at the window of any apartment.">
+  <meta name="theme-color" content="#071f2d">
+  <link rel="preload" href="vendor/fonts/montserrat-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/showroom.css">
+  <link rel="stylesheet" href="css/finder.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body class="showroom finder">
+  <main class="sr" id="sr" data-tab="building">
+    <canvas class="sr-canvas" id="aerial" aria-label="3D model of the tower and the streets around it. Drag to turn it, click an apartment on the tower."></canvas>
+    <div class="sr-labels" id="labels" aria-hidden="true"></div>
+
+    <header class="sr-top">
+      <div class="sr-brand">
+        <div class="qw-line"><a class="qw" href="index.html" aria-label="QWERTY demonstrations, all the examples"><img src="assets/brand/qwerty-logo.png" alt="" width="622" height="112"></a><span class="qw-demo">Demonstration</span><a class="pp-back" href="index.html">All examples</a></div>
+        <h1 id="name">Cevahir Sky City</h1>
+        <p id="place">Tower D, Aerodrom, Skopje. Sample apartments</p>
+      </div>
+      <div id="daybar"></div>
+    </header>
+
+    <aside class="fd-panel" id="panel" aria-label="Find an apartment">
+      <div class="fd-tabs" role="group" aria-label="How the apartments are shown">
+        <button type="button" data-tab="building" aria-pressed="true">On the tower</button>
+        <button type="button" data-tab="floor" aria-pressed="false">By floor</button>
+        <button type="button" data-tab="list" aria-pressed="false">All apartments</button>
+      </div>
+      <div class="fd-filters" id="filters">
+        <div class="fd-types" id="types" role="group" aria-label="Bedrooms"></div>
+        <div class="fd-range" id="range-area"></div>
+        <div class="fd-range" id="range-floor"></div>
+        <div class="fd-status" id="status" role="group" aria-label="Availability"></div>
+        <p class="fd-count" id="count" aria-live="polite"></p>
+        <button type="button" class="fd-reset" id="reset">Reset all filters</button>
+      </div>
+      <button type="button" class="fd-fold" id="fold" aria-expanded="true">Hide filters</button>
+    </aside>
+
+    <section class="fd-sheet" id="floor-sheet" hidden aria-label="The apartments of one floor"></section>
+    <section class="fd-sheet" id="list-sheet" hidden aria-label="All apartments"></section>
+    <section class="fd-unit" id="unit" hidden aria-labelledby="unit-title"></section>
+
+    <div class="fd-dock" id="dock">
+      <div class="fd-turn" role="group" aria-label="Turn the tower">
+        <button type="button" id="turn-left" aria-label="Turn to the left">&#8592;</button>
+        <p><span>Looking</span><strong id="heading">north</strong></p>
+        <button type="button" id="turn-right" aria-label="Turn to the right">&#8594;</button>
+      </div>
+      <div class="fd-tools">
+        <button type="button" class="viewpoint" id="street">From the street</button>
+        <button type="button" class="viewpoint" id="nearby" aria-pressed="false">Nearby</button>
+        <button type="button" class="viewpoint" id="zoom-in" aria-label="Closer">+</button>
+        <button type="button" class="viewpoint" id="zoom-out" aria-label="Further away">&minus;</button>
+      </div>
+    </div>
+    <div class="fd-window" id="window" hidden>
+      <p id="window-text"></p>
+      <button type="button" class="viewpoint viewpoint-back" id="window-back">Back to the tower</button>
+    </div>
+
+    <p class="sr-credit" id="credit">Independent concept, not made by or for the developer. Tower outlines and map data © OpenStreetMap contributors. Apartments, sizes and availability are samples.</p>
+    <p class="fd-fetching" id="fetching" role="status" hidden>The city is still arriving in 3D</p>
+    <div class="sr-loading" id="loading">Building the towers</div>
+  </main>
+  <script type="module" src="js/finder.js"></script>
+</body>
+</html>

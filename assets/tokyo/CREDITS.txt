@@ -1,0 +1,14 @@
+3D city model of Tokyo, the tiles within 800 m of the tower
+============================================================
+
+Source: Project PLATEAU, Ministry of Land, Infrastructure, Transport and Tourism of Japan
+        (https://www.mlit.go.jp/plateau/), 3D Tiles of the 2025 release:
+        buildings of Chuo ward (chuo/), buildings of Koto ward (koto/), bridges of Chuo ward
+        (bridges/).
+Licence: PLATEAU's site policy, compatible with CC BY 4.0.
+
+Changed from the source by tools/bake-tokyo.py: the photographs of the facades are made
+smaller (2048, 1024 or 512 pixels on the longest side, by distance from the tower), and the
+table of each building's registry attributes is left out. The meshes are unchanged. Each
+tileset.json is PLATEAU's own index with these tiles pointing at the copies here and every
+other tile pointing at PLATEAU's servers.

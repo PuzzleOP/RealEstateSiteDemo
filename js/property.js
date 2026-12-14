@@ -2,6 +2,7 @@
 // a cabin built from its plan in js/properties.js, to walk through at any time of day.
 import { createViewer } from './viewer.js';
 import { createDayBar } from './daybar.js';
+import { drawDock } from './dock.js';
 import { modelsLoaded } from './models.js';
 import { buildFromPlan } from './plan.js';
 import { PROPERTIES, OUTSIDE } from './properties.js';
@@ -24,13 +25,16 @@ function h(tag, props = {}, ...children) {
 const s = (tag, props, ...children) => h(tag, { ...props, svg: true }, ...children);
 
 const wanted = new URLSearchParams(location.search).get('p');
-const plan = PROPERTIES.find((p) => p.id === wanted) || PROPERTIES[0];
+// ?p=skycity&u=D2402 (or ?p=tokyo&u=K2405) is an apartment of the finder: laid out from its
+// numbers and set at its floor of the tower, with the city outside instead of a photograph.
+const sky = wanted === 'skycity' || wanted === 'tokyo' ? await (await import('./skyflat.js')).openFlat(new URLSearchParams(location.search).get('u'), wanted) : null;
+const plan = sky?.plan || PROPERTIES.find((p) => p.id === wanted) || PROPERTIES[0];
 const interior = buildFromPlan(plan);
 const floors = plan.floors || [];
 
 const state = {
   standing: 'whole', // a viewpoint id, or 'whole' for the cutaway
-  outside: plan.outside[0], // a key of OUTSIDE, or 'none'
+  outside: plan.outside[0] || 'none', // a key of OUTSIDE, or 'none'
   shot: null,
   cut: null, // the storey the cutaway is opened down to
   guide: -1, // the stop of the guided tour, or -1 when it is not running
@@ -44,13 +48,24 @@ if (interior.designs.some((d) => d.id === askedDesign)) interior.setDesign(asked
 document.title = `${plan.name}: ${plan.kind.toLowerCase()} walk-through (demonstration)`;
 $('title').textContent = plan.name;
 $('subtitle').textContent = `${plan.kind}. ${plan.place}`;
-$('credit').textContent = 'Demonstration listing: an invented property, not for sale. Furniture, materials and 360° photographs: Poly Haven (CC0). Sofa model © Wayfair, CC BY 4.0.';
+$('credit').textContent = sky?.credit || 'Demonstration listing: an invented property, not for sale. Furniture, materials and 360° photographs: Poly Haven (CC0). Sofa model © Wayfair, CC BY 4.0.';
+if (sky) {
+  const back = document.querySelector('.pp-back');
+  back.href = sky.back.href;
+  back.textContent = sky.back.text;
+}
 
 const tour = createViewer($('tour'), interior, {
-  siteUrl: null,
+  siteUrl: sky?.siteUrl ?? null,
+  subject: sky?.subject ?? null,
   ground: plan.ground,
-  light: { room: 'assets/hdri/lebombo_1k.hdr', turn: 0, shade: 1 },
+  light: { room: 'assets/hdri/lebombo_1k.hdr', turn: 0, shade: 1, ...(sky ? { sky: sky.sky, shadows: 170 } : {}) },
   hooks: {
+    onFrame: (seconds) => sky?.onFrame(seconds),
+    onLook: (look) => sky?.onLook(look),
+    onAttribution: (text) => {
+      if (sky) $('credit').textContent = `${sky.credit} ${text}.`;
+    },
     onPhoto: (shot) => {
       state.shot = shot;
       drawHint();
@@ -69,7 +84,7 @@ const dayBar = createDayBar($('daybar'), {
   hour: plan.start?.hour ?? 10,
   onChange: (hour, season) => tour.setTime(hour, season),
 });
-new ResizeObserver(([entry]) => $('sr').style.setProperty('--top', `${Math.round(entry.contentRect.height)}px`)).observe(document.querySelector('.sr-top'));
+new ResizeObserver(([entry]) => $('sr').style.setProperty('--top', `${entry.target.offsetHeight}px`)).observe(document.querySelector('.sr-top'));
 
 // ---- Standing somewhere, or looking at the whole house -------------------------------
 function stand(id) {
@@ -127,11 +142,9 @@ function stopGuide() {
 }
 
 // ---- What is on screen ------------------------------------------------------------------
-const pill = (label, pressed, onclick, extra = '') => h('button', { type: 'button', class: `viewpoint ${extra}`, 'aria-pressed': String(!!pressed), text: label, onclick });
-
 function drawHint() {
   const walking = state.standing !== 'whole';
-  let text = walking ? 'Drag to look around. Click the floor, or use the arrow keys, to walk.' : 'Drag to turn the house. Choose a room below to step inside.';
+  let text = walking ? 'Drag to look around. Click the floor, or use the arrow keys, to walk.' : `Drag to turn the ${sky ? 'apartment' : 'house'}. Choose a room in the bar below to step inside.`;
   if (walking && plan.links?.length) text += ' Walk onto the stairs to change floor.';
   if (state.guide >= 0) text = `Guided tour, stop ${state.guide + 1} of ${plan.viewpoints.length}: ${plan.viewpoints[state.guide].label}. Touch the view to take over.`;
   else if (walking && state.shot) text += ` Outside is a 360° photograph of ${state.shot.name}, taken ${state.shot.when}: a sample view, not a real address.`;
@@ -140,39 +153,32 @@ function drawHint() {
 
 function draw() {
   const walking = state.standing !== 'whole';
+  const open = !state.sheet; // with the details sheet up, only the buttons that close it stay
   drawHint();
-
-  const designs = $('designs');
-  designs.replaceChildren(h('span', { class: 'sr-outside-label', text: 'Design' }));
-  for (const d of interior.designs) designs.append(h('button', { type: 'button', class: 'viewpoint', 'aria-pressed': String(interior.design === d.id), title: d.about, text: d.label, onclick: () => setDesign(d.id) }));
-  designs.hidden = interior.designs.length < 2 || state.sheet;
-
-  const outside = $('outside');
-  outside.replaceChildren(h('span', { class: 'sr-outside-label', text: 'Outside the windows' }));
-  for (const id of plan.outside) outside.append(pill(OUTSIDE[id].label, state.outside === id, () => setOutside(id)));
-  outside.append(pill('Open sky', state.outside === 'none', () => setOutside('none')));
-  // With the details sheet open, only the row that closes it stays.
-  outside.hidden = !walking || state.sheet;
   $('hint').hidden = state.sheet;
-
-  const views = $('views');
-  views.replaceChildren();
-  views.hidden = state.sheet;
-  if (walking) {
-    views.append(pill('Whole house', false, () => { stopGuideQuietly(); stand('whole'); }, 'viewpoint-back'));
-    for (const vp of plan.viewpoints) views.append(pill(vp.label, state.standing === vp.id, () => { stopGuideQuietly(); stand(vp.id); }));
-  } else {
-    views.append(pill('Step inside', false, () => stand(plan.viewpoints[0].id), 'pp-go'));
-    if (floors.length > 1) {
-      views.append(pill('All floors', state.cut === null, () => setCut(null)));
-      floors.slice(0, -1).forEach((name, i) => views.append(pill(`${name} only`, state.cut === i, () => setCut(i))));
-    }
-  }
-
-  $('tools').replaceChildren(
-    state.guide >= 0 ? pill('Stop the tour', true, stopGuide) : pill('Guided tour', false, startGuide),
-    pill('Details and plan', state.sheet, () => (state.sheet ? closeSheet() : openSheet())),
-  );
+  drawDock($('dock'), [
+    open && {
+      pick: walking ? 'Standing in' : 'Showing', key: 'room', step: true, value: state.standing,
+      options: [['whole', plan.whole || 'Whole house'], ...plan.viewpoints.map((vp) => [vp.id, vp.label])],
+      onPick: (id) => { stopGuideQuietly(); stand(id); },
+    },
+    open && !walking && floors.length > 1 && {
+      pick: 'Floors', key: 'cut', value: state.cut === null ? 'all' : String(state.cut),
+      options: [['all', 'All floors'], ...floors.slice(0, -1).map((name, i) => [String(i), `${name} only`])],
+      onPick: (v) => setCut(v === 'all' ? null : Number(v)),
+    },
+    open && interior.designs.length > 1 && {
+      pick: 'Design', key: 'design', value: interior.design,
+      options: interior.designs.map((d) => [d.id, d.label]), onPick: setDesign,
+    },
+    open && walking && !sky && {
+      pick: 'Outside the windows', key: 'outside', value: state.outside,
+      options: [...plan.outside.map((id) => [id, OUTSIDE[id].label]), ['none', 'Open sky']], onPick: setOutside,
+    },
+    open && !walking && { button: 'Step inside', key: 'go', accent: true, onClick: () => stand(plan.viewpoints[0].id) },
+    state.guide >= 0 ? { button: 'Stop the tour', key: 'guide', pressed: true, onClick: stopGuide } : { button: 'Guided tour', key: 'guide', onClick: startGuide },
+    { button: 'Details and plan', key: 'sheet', pressed: !!state.sheet, onClick: () => (state.sheet ? closeSheet() : openSheet()) },
+  ]);
 }
 function stopGuideQuietly() {
   if (state.guide < 0) return;
@@ -250,7 +256,7 @@ function openSheet() {
         h('button', { type: 'button', class: 'button button-accent', text: 'Walk through it', onclick: () => { closeSheet(); stand(plan.viewpoints[0].id); } }),
         h('button', { type: 'button', class: 'button button-quiet', text: 'Close', onclick: closeSheet }),
       ),
-      h('p', { class: 'sr-note', text: 'This is a demonstration listing. The property, its price and its address are invented to show how a presentation works; the views outside its windows are sample photographs of other places.' }),
+      h('p', { class: 'sr-note', text: plan.note || 'This is a demonstration listing. The property, its price and its address are invented to show how a presentation works; the views outside its windows are sample photographs of other places.' }),
     ),
     h('div', { class: 'pp-plans' },
       plan.levels.map((_, i) => h('figure', { class: 'sr-sheet-plan' }, planDrawing(i), h('figcaption', { text: floors[i] ? `${floors[i]}. The view is at the bottom of the drawing.` : 'The view is at the bottom of the drawing.' }))),
@@ -283,7 +289,7 @@ window.addEventListener('keydown', (ev) => {
 });
 
 // ---- Start ------------------------------------------------------------------------------------
-tour.open({ yaw: 0 });
+tour.open(sky?.placement ?? { yaw: 0 });
 tour.setTime(dayBar.hour, dayBar.season);
 setOutside(state.outside);
 modelsLoaded().then(() => {

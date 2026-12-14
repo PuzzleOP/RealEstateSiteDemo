@@ -20,7 +20,7 @@ export const SEASONS = [
 ];
 
 /**
- * Sun position (NOAA's short solar equations): clock hour in Skopje on a day of the year
+ * Sun position (NOAA's short solar equations): clock hour at the site on a day of the year
  * gives the compass azimuth (degrees clockwise from north) and the elevation in degrees.
  */
 export function sunPosition(hour, season = SEASONS[0]) {
@@ -29,7 +29,7 @@ export function sunPosition(hour, season = SEASONS[0]) {
     - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
   const decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g)
     + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
-  const solarMinutes = hour * 60 + eot + 4 * ORIGIN.lon - 60 * season.tz;
+  const solarMinutes = hour * 60 + eot + 4 * ORIGIN.lon - 60 * (ORIGIN.tz ?? season.tz);
   const ha = (solarMinutes / 4 - 180) * RAD;
   const lat = ORIGIN.lat * RAD;
   const cosZenith = Math.sin(lat) * Math.sin(decl) + Math.cos(lat) * Math.cos(decl) * Math.cos(ha);

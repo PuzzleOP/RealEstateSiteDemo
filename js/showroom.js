@@ -8,6 +8,7 @@ import { useSite, satelliteGround } from './geo.js';
 import { buildCity, buildVodno } from './exterior.js';
 import { daylight, createSky, SEASONS, clockText, sunTimes } from './daylight.js';
 import { createDayBar } from './daybar.js';
+import { drawDock } from './dock.js';
 import { createViewer, loadProbe } from './viewer.js';
 import { buildGrounds } from './grounds.js';
 import { modelsLoaded } from './models.js';
@@ -555,34 +556,36 @@ function drawGallery() {
 
 function drawInside() {
   const apt = state.apt;
-  const chip = (id, label) => h('button', { type: 'button', class: 'viewpoint', 'aria-pressed': String(state.standing === id), text: label, onclick: () => stand(id) });
-  const back = h('button', { type: 'button', class: 'viewpoint viewpoint-back', text: 'Back to apartment', onclick: () => go('apartment') });
-  const swap = (kind, label) => h('button', { type: 'button', class: 'viewpoint viewpoint-back', text: label, onclick: () => { state.kind = kind; stand(kind === 'window' ? 'window' : 'entrance'); } });
   const option = OUTSIDE.find((o) => o.id === state.outside) || OUTSIDE[0];
   const sample = option.set
     ? `A 360° photograph of ${option.place}${state.photoShot ? `, taken ${state.photoShot.name}` : ''}: a sample, not the view from this apartment. `
     : '';
-  $('designs').replaceChildren(
-    h('span', { class: 'sr-outside-label', text: 'Design' }),
-    ...(flatModel?.designs || []).map((d) => h('button', { type: 'button', class: 'viewpoint', 'aria-pressed': String(d.id === flatModel.design), title: d.about, text: d.label, onclick: () => { flatModel.setDesign(d.id); drawInside(); } })),
-  );
-  $('outside').hidden = state.standing === 'whole';
-  $('outside').replaceChildren(
-    h('span', { class: 'sr-outside-label', text: 'Outside the windows' }),
-    ...OUTSIDE.map((o) => h('button', { type: 'button', class: 'viewpoint', 'aria-pressed': String(o.id === option.id), text: o.label, onclick: () => setOutside(o.id) })),
-  );
-  if (state.kind === 'window') {
-    $('views').replaceChildren(chip('window', 'View 1: living room'), chip('balcony', 'View 2: balcony'), swap('walk', 'Walk the flat'), back);
+  const atWindow = state.kind === 'window';
+  const swap = (kind) => () => { state.kind = kind; stand(kind === 'window' ? 'window' : 'entrance'); };
+  drawDock($('dock'), [
+    {
+      pick: atWindow ? 'Looking from' : state.standing === 'whole' ? 'Showing' : 'Standing in', key: 'room', step: true, value: state.standing,
+      options: atWindow
+        ? [['window', 'Living room window'], ['balcony', 'Balcony']]
+        : [['whole', 'Whole flat'], ...VIEWPOINTS.filter((v) => v.id !== 'window' && v.id !== 'balcony').map((v) => [v.id, v.label])],
+      onPick: stand,
+    },
+    flatModel?.designs?.length > 1 && {
+      pick: 'Design', key: 'design', value: flatModel.design,
+      options: flatModel.designs.map((d) => [d.id, d.label]), onPick: (id) => { flatModel.setDesign(id); drawInside(); },
+    },
+    state.standing !== 'whole' && {
+      pick: 'Outside the windows', key: 'outside', value: option.id,
+      options: OUTSIDE.map((o) => [o.id, o.label]), onPick: setOutside,
+    },
+    atWindow ? { button: 'Walk the flat', key: 'swap', onClick: swap('walk') } : { button: 'Window views', key: 'swap', onClick: swap('window') },
+    { button: 'Back to apartment', key: 'back', onClick: () => go('apartment') },
+  ]);
+  if (atWindow) {
     $('hint').textContent = option.set
       ? `${sample}Drag to look around, and move the time above.`
       : `From floor ${apt.floor}, ${eyeHeight(apt)} m up, looking east. Drag to look around, and move the time above.`;
   } else {
-    $('views').replaceChildren(
-      chip('whole', 'Whole flat'),
-      ...VIEWPOINTS.filter((v) => v.id !== 'window' && v.id !== 'balcony').map((v) => chip(v.id, v.label)),
-      swap('window', 'Window views'),
-      back,
-    );
     $('hint').textContent = state.standing === 'whole' ? 'Drag to turn the flat. Pick a place to stand inside.' : `${sample}Drag to look around. Click the floor to walk, or use the arrow keys.`;
   }
 }
@@ -730,7 +733,7 @@ const dayBar = createDayBar($('daybar'), {
 lightAerial(dayBar.hour, dayBar.season);
 
 // The panels start below the top bar, however many lines it takes.
-new ResizeObserver(([entry]) => root.style.setProperty('--top', `${Math.round(entry.contentRect.height)}px`)).observe(document.querySelector('.sr-top'));
+new ResizeObserver(([entry]) => root.style.setProperty('--top', `${entry.target.offsetHeight}px`)).observe(document.querySelector('.sr-top'));
 
 function resize() {
   const w = aerial.clientWidth;

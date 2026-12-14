@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cevahir Sky City, Skopje: rendered views (concept)</title>
+  <meta name="description" content="The four towers as rendered pictures you can turn all the way round, with every apartment marked on them: point at one to see its size, click it to walk inside.">
+  <meta name="theme-color" content="#071f2d">
+  <link rel="preload" href="vendor/fonts/montserrat-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/showroom.css">
+  <link rel="stylesheet" href="css/finder.css">
+  <link rel="stylesheet" href="css/stills.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body class="showroom finder stills">
+  <main class="sr st" id="st">
+    <div class="st-stage" id="stage">
+      <img class="st-shot" id="shot-a" alt="" draggable="false">
+      <img class="st-shot" id="shot-b" alt="" draggable="false">
+      <svg class="st-flats" id="flats" role="img" aria-label="The apartments, marked on the picture of the towers"></svg>
+    </div>
+    <div class="st-tip" id="tip" hidden></div>
+
+    <header class="sr-top">
+      <div class="sr-brand">
+        <div class="qw-line"><a class="qw" href="index.html" aria-label="QWERTY demonstrations, all the examples"><img src="assets/brand/qwerty-logo.png" alt="" width="622" height="112"></a><span class="qw-demo">Demonstration</span><a class="pp-back" href="index.html">All examples</a></div>
+        <h1>Cevahir Sky City</h1>
+        <p>Four towers in Aerodrom, Skopje, as rendered pictures. Sample apartments</p>
+      </div>
+      <ul class="st-legend" id="legend" aria-label="What the colours mean"></ul>
+    </header>
+
+    <section class="fd-unit" id="unit" hidden aria-labelledby="unit-title"></section>
+
+    <div class="st-foot">
+      <p class="st-hint" id="hint" aria-live="polite"></p>
+      <div class="dk" id="dock" role="group" aria-label="The side the towers are seen from, and which apartments are marked"></div>
+    </div>
+
+    <p class="sr-credit">Independent concept, not made by or for the developer. The pictures were rendered for this demonstration: outlines, heights and streets © OpenStreetMap contributors; facades, trees, cars and the land beyond the map are drawn. Apartments, sizes and availability are samples.</p>
+    <div class="sr-loading" id="loading">Fetching the first picture</div>
+  </main>
+  <script type="module" src="js/stills.js"></script>
+</body>
+</html>

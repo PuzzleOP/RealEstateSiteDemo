@@ -85,7 +85,7 @@ function distanceToLine(x, z, pts) {
 }
 
 // A car: a bevelled body from its side outline, dark glass set into it, four wheels.
-function carParts() {
+export function carParts() {
   const outline = (pts) => new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
   const body = new THREE.ExtrudeGeometry(outline([[-2.05, 0.24], [2.05, 0.24], [2.16, 0.46], [2.1, 0.7], [1.15, 0.88], [0.45, 1.38], [-0.95, 1.42], [-1.65, 1.02], [-2.08, 0.94], [-2.16, 0.6]]),
     { depth: 1.58, bevelEnabled: true, bevelSize: 0.08, bevelThickness: 0.08, bevelSegments: 3, curveSegments: 4 });

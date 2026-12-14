@@ -1,8 +1,12 @@
-# Five properties you can walk through (demonstration)
+# QWERTY: property presentations you can walk through (demonstration)
+
+A demonstration site by QWERTY (qwerty.com.mk), in the company's colours and typefaces: navy
+and mint, Montserrat and Open Sans. Every page carries the QWERTY mark and the word
+“Demonstration”; nothing on it is for sale.
 
 A static site that presents property the way a sales kiosk does: a furnished 3D model you walk
 through in the browser, with the time of day and the view outside the windows.
-`index.html` lists five:
+`index.html` lists seven:
 
 | Listing | Page | What it is |
 | --- | --- | --- |
@@ -11,11 +15,17 @@ through in the browser, with the time of day and the view outside the windows.
 | Pine Lake Cabin | `property.html?p=cabin` | Invented. Timber, open roof, a stove and a porch |
 | Deluxe Room 309 | `hotel.html` | Concept site for the Limak Skopje Luxury Hotel, Centar, Skopje |
 | One-bedroom 2T1 | `showroom.html` | Concept presentation of a real flat, East Gate Living, Skopje |
+| A tower of 42 floors | `finder.html` | Concept apartment finder on Cevahir Sky City, Aerodrom, Skopje. Sample apartments |
+| A tower in the real Tokyo | `finder.html?site=tokyo` | The same finder inside Japan's open 3D survey of Tokyo. Sample apartments |
+
+An eighth entry, `stills.html`, shows Cevahir Sky City again as rendered pictures you can
+click; see "Rendered pictures" below.
 
 The three invented listings are demonstrations: the property, its price and its address do not
 exist, and the pages say so. The hotel and apartment pages are independent concept studies of
 real buildings. They are not the official sites, are not made by or for the owners and take no
-bookings, and they say so on screen.
+bookings, and they say so on screen. The two apartment finders are independent concepts as
+well; see "The apartment finders" below.
 
 The hotel page: a 3D model of the hotel among the real building footprints of Centar. Pick a
 floor on the building, pick a room, then walk through a Deluxe Room; the view out of the window
@@ -37,7 +47,10 @@ Then open http://localhost:4173. Links can open one place directly:
 view of the flat on floor 4), `property.html?p=cabin#stove` (a viewpoint of a listing).
 
 To host it, upload the folder as it is to any static host; there is no build step. The 3D
-models, textures and 360° photographs come to about 240 MB.
+models, textures, 360° photographs and rendered pictures come to about 350 MB. For the Tokyo example the host
+must serve two kinds of file that some hosts do not know: `.wasm`
+(`vendor/three/addons/libs/draco/gltf/draco_decoder.wasm`, as `application/wasm`) and `.b3dm`
+(the city tiles in `assets/tokyo/`, as `application/octet-stream`).
 
 ## The demonstration listings
 
@@ -113,6 +126,78 @@ the height of each floor at a few times of day, save the pictures as `<shot>_8k.
 way with the window's direction in the middle, and add the set to `OUTSIDE` in
 `js/showroom.js`.
 
+## Rendered pictures
+
+`stills.html` shows the four towers of Cevahir Sky City as 48 pictures rendered ahead of
+time in Blender (Cycles), one every 7.5 degrees round them: sun, sky, reflections in the glass
+and shadows that a browser cannot work out while you watch. Drag the picture and the towers
+turn like a model, all the way round; the dropdown and the arrow keys go side by side. The
+page lays the apartments over each picture: point at one for its size, click it for its
+sheet, and "Walk inside" opens the same flat as a walk-through. The dropdowns mark the
+apartments that match (tower, bedrooms, floor, availability).
+
+The pictures hold no information about the apartments. `data/stills-skycity.json` records
+where each was taken from and with what lens, and `js/stills.js` works out from the same
+tower outlines the finder uses where each apartment's stretch of facade falls in the picture,
+leaving out what another tower hides. So the apartments in the pictures, in the finder and in
+the walk-throughs are the same ones, and a real unit list would change all three at once.
+
+To make the pictures again: `python tools/render-skycity.py` (needs Blender 4.2 or later and
+Pillow; about half an hour for the 48 pictures on one recent graphics card, longer if
+something else is using it). It runs
+`tools/skycity-scene.py` inside Blender, which builds everything from `data/skycity.json`.
+Real in the pictures, as in that file: where each building stands, its outline and height,
+the streets and parks (OpenStreetMap). Drawn for the picture: facades, roofs, trees, cars,
+drives, and all the land beyond the mapped area, the mountains included. The pictures are not
+photographs and not the developer's own renders, and the page says so.
+
+## The apartment finders
+
+`finder.html` is a sales tool for a whole tower: the building from the air with every apartment
+as a coloured band on the facade (one colour per number of bedrooms), filters for bedrooms,
+living area, floor and availability, a drawing of each floor, a list of all apartments, a sheet
+for one apartment with its plan, the view from its window at the right height and side, a view
+from the street, places nearby and the time-of-day bar. "Walk inside" opens the apartment as a
+furnished walk-through (`property.html?p=skycity&u=D2404`) with the surroundings outside its
+windows. `finder.html#D2404` opens one apartment's sheet directly.
+
+The page was written for this site. It does the same job as the developers' own "3D map" tools
+and copies nothing from them.
+
+Two sites use it, chosen by `?site=`:
+
+- **Cevahir Sky City, Skopje** (`finder.html`). The four towers and the buildings around them
+  are OpenStreetMap footprints raised to their height, on satellite ground. Road surfaces,
+  moving traffic, parked cars, lamp posts and trees are placed by rule along the real mapped
+  streets (`js/streets.js`): the streets are where they really are, the things on them are
+  illustrative.
+- **Kachidoki, Tokyo** (`finder.html?site=tokyo`). Here the city is real: the surveyed,
+  photo-textured 3D model of Chuo, Minato and Koto wards from Project PLATEAU (Japan's Ministry
+  of Land, Infrastructure, Transport and Tourism), with its bridges, trees and street furniture.
+  The tiles within 800 m of the tower are kept in `assets/tokyo/` (66 MB), made lighter by
+  `tools/bake-tokyo.py`: smaller photographs, no attribute tables. So the neighbourhood comes
+  from this site within seconds; the far city is streamed from PLATEAU's servers behind it
+  (3D Tiles), which needs an internet connection and can take a minute on a first visit. The
+  tower is a real residential tower shown under an
+  invented name, "Kachidoki Riverside". Traffic drives on the left along the real mapped
+  streets. This example shows what a property looks like once its surroundings have been
+  captured for real; for a city without an open survey (Skopje has none) the same result needs
+  a drone survey of the plot, or Google's Photorealistic 3D Tiles with your own key.
+
+Sample only, in both: the apartments, how each floor is divided, sizes, layouts, furniture and
+availability. The pages say so on screen, and that they are not made by or for the buildings'
+owners.
+
+How it is put together: `js/skycity.js` holds the sites, divides a tower's outline into
+apartments and draws the bands; `js/skyflat.js` turns one apartment into a plan for
+`js/plan.js` and sets the real surroundings outside it; `js/survey.js` streams the 3D Tiles
+(with 3DTilesRendererJS), shrinks their photographs by distance so they fit in memory, and
+leaves the listing's own tower out of the view from inside it. A site is one file in `data/`
+made by `tools/build-skycity.py` or `tools/build-tokyo.py` from OpenStreetMap. To add a tower
+in another PLATEAU city, copy `tools/build-tokyo.py`, point it at the tower's OpenStreetMap way
+and at the city's tile sets from the PLATEAU data catalogue, add the site to `SITES` in
+`js/skycity.js`, and bake the tiles round it as `tools/bake-tokyo.py` does (it needs Pillow).
+
 ## Google Maps key (optional)
 
 Street View through the room's window and Google satellite imagery on the ground need your own
@@ -130,7 +215,7 @@ documentation and have not been run with a key yet. Never commit a key to this r
 
 | Path | What it is |
 | --- | --- |
-| `index.html`, `css/home.css`, `js/home.js` | The home page listing the five properties |
+| `index.html`, `css/home.css` | The home page: QWERTY's bar, the eight examples as picture tiles, what a presentation does |
 | `assets/covers/` | Its pictures: stills taken from the walk-throughs |
 | `property.html`, `css/property.css`, `js/property.js` | The page of a demonstration listing |
 | `js/properties.js` | The three demonstration listings and their photo sets, as data |
@@ -146,10 +231,20 @@ documentation and have not been run with a key yet. Never commit a key to this r
 | `js/models.js` | Loads glTF furniture and sets it down by its size in metres |
 | `js/panorama.js` | 360° photographs behind the glass, faded by time of day; a set with few shots is tinted towards the hour's light |
 | `js/grounds.js` | The courtyard: paving, lawns, paths, parking, cars, trees, lamp posts |
-| `js/daylight.js`, `js/daybar.js` | Sun position and sky for Skopje; the time-of-day bar |
+| `js/daylight.js`, `js/daybar.js` | Sun position and sky at the site; the time-of-day bar |
 | `showroom.html`, `css/showroom.css`, `js/showroom.js` | The apartment presentation |
 | `js/eastgate.js` | East Gate Living: blocks, apartments, sun-hours on a window |
 | `data/eastgate.json` | Surroundings of East Gate Living (built by `tools/build-eastgate.py`) |
+| `finder.html`, `css/finder.css`, `js/finder.js` | The apartment finder |
+| `js/skycity.js`, `js/skyflat.js` | Its sites, towers and apartments; one apartment as a walk-through |
+| `js/streets.js` | Road surfaces, traffic, parked cars, lamp posts and trees along mapped streets |
+| `stills.html`, `css/stills.css`, `js/stills.js` | The towers as rendered pictures with the apartments marked on them |
+| `assets/stills/skycity/`, `data/stills-skycity.json` | The 48 pictures (WebP, full and half size) and where each was taken from |
+| `js/dock.js` | The bar of dropdowns and buttons at the foot of every walk-through and of the pictures |
+| `assets/brand/` | The QWERTY logo, from qwerty.com.mk: white letters for dark headers, ink letters for light ones |
+| `js/flatplan.js` | The plan of a sample apartment in the towers: on its card, and large in a pop-up with the size of every room |
+| `js/survey.js` | Streams a surveyed 3D city (3D Tiles) into the scene |
+| `data/skycity.json`, `data/tokyo.json` | The two finder sites (built by `tools/build-skycity.py` and `tools/build-tokyo.py`; their OpenStreetMap extracts are in `tools/raw-skycity/` and `tools/raw-tokyo/`) |
 | `js/geo.js` | Local coordinate frame and satellite imagery tiles |
 | `js/textures.js` | Texture loading (2048 px on desktop, 1024 px on phones) |
 | `js/streetview.js`, `js/config.js` | Google Street View and the key setting |
@@ -158,7 +253,8 @@ documentation and have not been run with a key yet. Never commit a key to this r
 | `assets/textures/` | Surface and facade textures, see `CREDITS.txt` there |
 | `assets/models/`, `assets/hdri/` | Furniture models and light probes, see `assets/models/CREDITS.txt` |
 | `assets/panoramas/` | 360° photographs for the windows (built by `tools/fetch-panoramas.py`), see `CREDITS.txt` there |
-| `tools/` | `build-data.py` and `build-eastgate.py` (OpenStreetMap to site files), `fetch-textures.py` (needs Pillow), `fetch-models.py` (models, light probes, three.js add-ons, ez-tree), `fetch-panoramas.py` (360° photographs, needs Pillow) |
+| `assets/tokyo/` | The surveyed city within 800 m of the Tokyo tower (built by `tools/bake-tokyo.py`), see `CREDITS.txt` there |
+| `tools/` | `build-data.py`, `build-eastgate.py`, `build-skycity.py` and `build-tokyo.py` (OpenStreetMap to site files), `bake-tokyo.py` (PLATEAU tiles to `assets/tokyo/`, needs Pillow), `render-skycity.py` with `skycity-scene.py` (the rendered pictures, needs Blender and Pillow), `fetch-textures.py` (needs Pillow), `fetch-models.py` (models, light probes, three.js add-ons, ez-tree), `fetch-panoramas.py` (360° photographs, needs Pillow) |
 | `server.mjs` | The small static server behind `npm start` |
 
 ## What is real and what is illustrative
@@ -174,6 +270,10 @@ photographs, not pictures of the real buildings.
 - Map data and building footprints © OpenStreetMap contributors (ODbL)
 - Satellite imagery: Esri World Imagery (Esri, Maxar, Earthstar Geographics and the GIS user
   community), or Google when a key is set
+- 3D city model of Tokyo: Project PLATEAU, Ministry of Land, Infrastructure, Transport and
+  Tourism of Japan, open data under terms compatible with CC BY 4.0. The tiles near the tower
+  are in `assets/tokyo/` with smaller photographs and without attribute tables (see
+  `CREDITS.txt` there); the rest is streamed from PLATEAU's servers. Shown brightened
 - Textures: Poly Haven and ambientCG, CC0
 - 3D models and light probes: Poly Haven (CC0) and the Khronos glTF Sample Assets. The sofa
   ("GlamVelvetSofa") is © 2021 Wayfair, LLC, CC BY 4.0, shown unchanged in its grey and
@@ -182,6 +282,6 @@ photographs, not pictures of the real buildings.
 - 360° photographs: Poly Haven (CC0), by Greg Zaal, Jarod Guest, Rico Cilliers, Andreas Mischok
   and Dimitrios Savva; list in
   `assets/panoramas/CREDITS.txt`
-- three.js (MIT, with its Reflector add-on for the mirrors), ez-tree by Daniel Greenheck (MIT) and Leaflet (BSD 2-Clause), licence files
+- three.js (MIT, with its Reflector add-on for the mirrors and the Draco mesh decoder, Apache-2.0), 3DTilesRendererJS by NASA-AMMOS (Apache-2.0), ez-tree by Daniel Greenheck (MIT) and Leaflet (BSD 2-Clause), licence files
   in `vendor/`
-- Fonts: Instrument Serif, DM Sans and Marcellus, SIL Open Font License, licence files in `vendor/fonts/`
+- Fonts: Montserrat, Open Sans and Marcellus, SIL Open Font License, licence files in `vendor/fonts/`

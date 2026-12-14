@@ -3,89 +3,123 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Five properties you can walk through (demonstration)</title>
-  <meta name="description" content="A beach house, a house on two floors, a cabin, a hotel room and an apartment, each as a 3D walk-through in the browser with the time of day and the view outside.">
-  <meta name="theme-color" content="#1b1d21">
-  <link rel="preload" href="vendor/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <title>QWERTY: property presentations you can walk through (demonstration)</title>
+  <meta name="description" content="A demonstration by QWERTY: houses, a hotel room, apartments and whole towers as 3D walk-throughs and clickable renders in the browser, with the time of day and the view outside.">
+  <meta name="theme-color" content="#071f2d">
+  <link rel="preload" href="vendor/fonts/montserrat-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/home.css">
 </head>
 <body class="home">
-  <a class="skip-link" href="#list">Skip to the properties</a>
+  <a class="skip-link" href="#list">Skip to the examples</a>
+
+  <header class="hm-bar">
+    <a class="qw" href="https://qwerty.com.mk" aria-label="QWERTY, the company website"><img src="assets/brand/qwerty-logo.png" alt="" width="622" height="112"></a>
+    <span class="qw-demo">Demonstration only</span>
+    <nav class="hm-nav" aria-label="On this page">
+      <a href="#list">Examples</a>
+      <a href="#does">What they do</a>
+      <a href="#yours">For your building</a>
+    </nav>
+    <a class="button button-mint hm-bar-go" href="https://qwerty.com.mk/#contact">Get in touch</a>
+  </header>
+
   <main>
-    <header class="hm-head">
-      <h1>Five properties you can walk through</h1>
-      <p>Each one opens in the browser as a furnished 3D model. Stand in a room, walk to the next, move the clock from sunrise to night and see what is outside the window.</p>
-    </header>
-
-    <section class="hm-stage" aria-label="The properties">
-      <ol class="hm-list" id="list">
-        <li>
-          <a class="hm-item" href="property.html?p=beach-house" data-cover="beach-house" style="--accent: #58b3c4">
-            <img src="assets/covers/beach-house.jpg" alt="" width="1001" height="625" loading="lazy">
-            <span class="hm-kind">Beach house</span>
-            <span class="hm-name">Casa Marea</span>
-            <span class="hm-price">€ 640,000</span>
-            <span class="hm-facts">84 m², two bedrooms, a deck on the sand</span>
-            <span class="hm-go">Walk through it</span>
-          </a>
-        </li>
-        <li>
-          <a class="hm-item" href="property.html?p=family-house" data-cover="family-house" style="--accent: #9bbf6a">
-            <img src="assets/covers/family-house.jpg" alt="" width="1001" height="625" loading="lazy">
-            <span class="hm-kind">House on two floors</span>
-            <span class="hm-name">Garden House</span>
-            <span class="hm-price">€ 420,000</span>
-            <span class="hm-facts">138 m², three bedrooms, stairs you can climb</span>
-            <span class="hm-go">Walk through it</span>
-          </a>
-        </li>
-        <li>
-          <a class="hm-item" href="property.html?p=cabin" data-cover="cabin" style="--accent: #e0805c">
-            <img src="assets/covers/cabin.jpg" alt="" width="1172" height="732" loading="lazy">
-            <span class="hm-kind">Cabin</span>
-            <span class="hm-name">Pine Lake Cabin</span>
-            <span class="hm-price">€ 185,000</span>
-            <span class="hm-facts">48 m², one bedroom, a wood stove and a porch</span>
-            <span class="hm-go">Walk through it</span>
-          </a>
-        </li>
-        <li>
-          <a class="hm-item" href="hotel.html" data-cover="hotel-room" style="--accent: #d2b182">
-            <img src="assets/covers/hotel-room.jpg" alt="" width="1001" height="625" loading="lazy">
-            <span class="hm-kind">Hotel room</span>
-            <span class="hm-name">Deluxe Room 309</span>
-            <span class="hm-price">Limak Skopje</span>
-            <span class="hm-facts">31 m², and the whole hotel to pick a room from</span>
-            <span class="hm-go">Open the hotel</span>
-          </a>
-        </li>
-        <li>
-          <a class="hm-item" href="showroom.html" data-cover="apartment" style="--accent: #f2c230">
-            <img src="assets/covers/apartment.jpg" alt="" width="1001" height="625" loading="lazy">
-            <span class="hm-kind">Apartment</span>
-            <span class="hm-name">One-bedroom, type 2T1</span>
-            <span class="hm-price">East Gate Living</span>
-            <span class="hm-facts">51.6 m², chosen on the building it stands in</span>
-            <span class="hm-go">Open the building</span>
-          </a>
-        </li>
-      </ol>
-
-      <figure class="hm-preview" id="preview" aria-hidden="true">
-        <div class="hm-frame">
-          <img data-cover="beach-house" class="is-on" src="assets/covers/beach-house.jpg" alt="" width="1001" height="625">
-          <img data-cover="family-house" src="assets/covers/family-house.jpg" alt="" width="1001" height="625">
-          <img data-cover="cabin" src="assets/covers/cabin.jpg" alt="" width="1172" height="732">
-          <img data-cover="hotel-room" src="assets/covers/hotel-room.jpg" alt="" width="1001" height="625">
-          <img data-cover="apartment" src="assets/covers/apartment.jpg" alt="" width="1001" height="625">
-        </div>
-        <figcaption>A still from the walk-through, not a photograph.</figcaption>
+    <section class="hm-hero">
+      <div class="hm-hero-copy">
+        <h1>Walk through a property before it is built</h1>
+        <p class="hm-lede">Eight examples of what QWERTY builds for developers, agencies and hotels: furnished 3D walk-throughs, every apartment marked on its tower, and studio renders you can click. They open in the browser, with nothing to install.</p>
+        <p class="hm-actions">
+          <a class="button button-mint" href="#list">See the examples</a>
+          <a class="button button-line" href="https://qwerty.com.mk/#contact">Ask for one of your building</a>
+        </p>
+        <p class="hm-notice">Everything here is for demonstration. The prices, apartments and availability are invented, and the pages about real buildings are independent concepts, not made by or for their owners.</p>
+      </div>
+      <figure class="hm-hero-shot" aria-hidden="true">
+        <img src="assets/covers/sky-city-stills.jpg" alt="" width="1001" height="625">
+        <figcaption class="hm-hero-tip"><strong>D3202</strong><span>3 bedrooms, 130 m², floor 32</span><span class="hm-hero-state">Available</span></figcaption>
       </figure>
     </section>
 
-    <section class="hm-does" aria-labelledby="does-title">
-      <h2 id="does-title">What a walk-through does</h2>
+    <section class="hm-examples" aria-labelledby="list-title">
+      <div class="hm-section-head">
+        <h2 id="list-title">The examples</h2>
+        <p>Three houses, a hotel room, an apartment and three ways to choose a flat in a tower.</p>
+      </div>
+      <ol class="hm-grid" id="list">
+        <li class="hm-wide">
+          <a class="hm-tile" href="property.html?p=beach-house">
+            <span class="hm-shot"><img src="assets/covers/beach-house.jpg" alt="" width="1001" height="625"><span class="hm-kind">Beach house</span></span>
+            <span class="hm-name">Casa Marea</span>
+            <span class="hm-facts">84 m², two bedrooms, a deck on the sand</span>
+            <span class="hm-meta"><span class="hm-price">€ 640,000</span><span class="hm-go">Walk through it</span></span>
+          </a>
+        </li>
+        <li class="hm-wide">
+          <a class="hm-tile" href="stills.html">
+            <span class="hm-shot"><img src="assets/covers/sky-city-stills.jpg" alt="" width="1001" height="625" loading="lazy"><span class="hm-kind">Renders you can click</span></span>
+            <span class="hm-name">Four towers, rendered</span>
+            <span class="hm-facts">Studio pictures you turn all the way round, with every flat marked on them</span>
+            <span class="hm-meta"><span class="hm-price">Cevahir Sky City</span><span class="hm-go">Turn the towers</span></span>
+          </a>
+        </li>
+        <li>
+          <a class="hm-tile" href="property.html?p=family-house">
+            <span class="hm-shot"><img src="assets/covers/family-house.jpg" alt="" width="1001" height="625" loading="lazy"><span class="hm-kind">House on two floors</span></span>
+            <span class="hm-name">Garden House</span>
+            <span class="hm-facts">138 m², three bedrooms, stairs you can climb</span>
+            <span class="hm-meta"><span class="hm-price">€ 420,000</span><span class="hm-go">Walk through it</span></span>
+          </a>
+        </li>
+        <li>
+          <a class="hm-tile" href="property.html?p=cabin">
+            <span class="hm-shot"><img src="assets/covers/cabin.jpg" alt="" width="1172" height="732" loading="lazy"><span class="hm-kind">Cabin</span></span>
+            <span class="hm-name">Pine Lake Cabin</span>
+            <span class="hm-facts">48 m², one bedroom, a wood stove and a porch</span>
+            <span class="hm-meta"><span class="hm-price">€ 185,000</span><span class="hm-go">Walk through it</span></span>
+          </a>
+        </li>
+        <li>
+          <a class="hm-tile" href="hotel.html">
+            <span class="hm-shot"><img src="assets/covers/hotel-room.jpg" alt="" width="1001" height="625" loading="lazy"><span class="hm-kind">Hotel room</span></span>
+            <span class="hm-name">Deluxe Room 309</span>
+            <span class="hm-facts">31 m², and the whole hotel to pick a room from</span>
+            <span class="hm-meta"><span class="hm-price">Limak Skopje</span><span class="hm-go">Open the hotel</span></span>
+          </a>
+        </li>
+        <li>
+          <a class="hm-tile" href="showroom.html">
+            <span class="hm-shot"><img src="assets/covers/apartment.jpg" alt="" width="1001" height="625" loading="lazy"><span class="hm-kind">Apartment</span></span>
+            <span class="hm-name">One-bedroom, type 2T1</span>
+            <span class="hm-facts">51.6 m², chosen on the building it stands in</span>
+            <span class="hm-meta"><span class="hm-price">East Gate Living</span><span class="hm-go">Open the building</span></span>
+          </a>
+        </li>
+        <li>
+          <a class="hm-tile" href="finder.html">
+            <span class="hm-shot"><img src="assets/covers/sky-city.jpg" alt="" width="1001" height="625" loading="lazy"><span class="hm-kind">Apartment finder</span></span>
+            <span class="hm-name">A tower of 42 floors</span>
+            <span class="hm-facts">Filter the flats on the facade, then walk through one</span>
+            <span class="hm-meta"><span class="hm-price">Cevahir Sky City</span><span class="hm-go">Find an apartment</span></span>
+          </a>
+        </li>
+        <li>
+          <a class="hm-tile" href="finder.html?site=tokyo">
+            <span class="hm-shot"><img src="assets/covers/tokyo.jpg" alt="" width="1001" height="625" loading="lazy"><span class="hm-kind">Finder in a surveyed city</span></span>
+            <span class="hm-name">A tower in the real Tokyo</span>
+            <span class="hm-facts">The city around it is Japan's open 3D survey</span>
+            <span class="hm-meta"><span class="hm-price">Kachidoki, Tokyo</span><span class="hm-go">Find an apartment</span></span>
+          </a>
+        </li>
+      </ol>
+      <p class="hm-caption">The pictures are stills from the presentations themselves, not photographs.</p>
+    </section>
+
+    <section class="hm-does" id="does" aria-labelledby="does-title">
+      <div class="hm-section-head">
+        <h2 id="does-title">What a presentation does</h2>
+        <p>The same parts go into every example. A real project gets the ones it needs.</p>
+      </div>
       <dl>
         <div>
           <dt>The clock moves</dt>
@@ -104,21 +138,42 @@
           <dd>Under “Design”, each property changes its floors, walls, cabinets, linen and sofa while you stand in it: sage and pale oak, navy and walnut, or stone and clay in the beach house. For the hotel room and the apartment the first design follows the real room and the other two are studies.</dd>
         </div>
         <div>
+          <dt>Every apartment on the building</dt>
+          <dd>In the two apartment finders the tower is coloured by size. Filter by bedrooms, area, floor and availability, pick a flat on the facade or on the floor drawing, stand at its window, then walk through it. The flats there are samples.</dd>
+        </div>
+        <div>
+          <dt>A plan you can study</dt>
+          <dd>Each flat in the towers has its plan on its card. Open it large to read the size of every room, see where the doors and windows are, and find the flat on its floor.</dd>
+        </div>
+        <div>
+          <dt>A city that was measured, not drawn</dt>
+          <dd>The Tokyo example stands in Japan's open 3D survey of the city, photographed building by building and streamed while you look. It shows what a property looks like once its surroundings have really been captured.</dd>
+        </div>
+        <div>
+          <dt>Pictures from a studio renderer</dt>
+          <dd>Where the look matters more than moving freely, the towers are rendered ahead of time, from every side, with the light and reflections a browser cannot work out as you watch. The page still knows where every apartment is in each picture, so you point at one and click it.</dd>
+        </div>
+        <div>
           <dt>A tour that runs itself</dt>
           <dd>In the two houses and the cabin, one button visits every room in turn and looks slowly round each, for a screen in a sales office or a visitor who would rather watch.</dd>
         </div>
-        <div>
-          <dt>The plan and the model agree</dt>
-          <dd>In those three, the floor plan under “Details and plan” is drawn from the same description the 3D model is built from, with a still of every room beside it.</dd>
-        </div>
       </dl>
+    </section>
+
+    <section class="hm-yours" id="yours" aria-labelledby="yours-title">
+      <h2 id="yours-title">The same, for your building</h2>
+      <p>QWERTY builds these from your drawings, your architect's model or a visit with a camera, and puts them on your own website. Tell us what you are selling and we will show you how it could look.</p>
+      <p class="hm-actions">
+        <a class="button button-mint" href="https://qwerty.com.mk/#contact">Get in touch</a>
+        <a class="button button-line" href="https://qwerty.com.mk">qwerty.com.mk</a>
+      </p>
     </section>
   </main>
 
   <footer class="hm-foot">
-    <p>This is a demonstration. The beach house, the family house and the cabin are invented and not for sale. The hotel and apartment pages are independent concept studies of real buildings in Skopje, not made by or for their owners.</p>
-    <p>Furniture models, materials and 360° photographs: Poly Haven (CC0). Sofa model © Wayfair, CC BY 4.0. Map data © OpenStreetMap contributors.</p>
+    <p class="hm-foot-brand"><a class="qw" href="https://qwerty.com.mk" aria-label="QWERTY, the company website"><img src="assets/brand/qwerty-logo.png" alt="" width="622" height="112"></a><span class="qw-demo">Demonstration only</span></p>
+    <p>This site is a demonstration made by QWERTY. Nothing on it is for sale and no enquiry or booking is sent from it. The beach house, the family house and the cabin are invented. The hotel and apartment pages are independent concept studies of real buildings in Skopje, not made by or for their owners. The apartment finders and the rendered towers are independent concepts too: the towers are real buildings, the one in Tokyo under an invented name, and every apartment, size, layout and availability in them is a sample.</p>
+    <p>Furniture models, materials and 360° photographs: Poly Haven (CC0). Sofa model © Wayfair, CC BY 4.0. Map data © OpenStreetMap contributors. 3D city model of Tokyo: Project PLATEAU, MLIT Japan (CC BY 4.0).</p>
   </footer>
-  <script type="module" src="js/home.js"></script>
 </body>
 </html>

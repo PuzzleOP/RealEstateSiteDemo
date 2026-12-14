@@ -146,13 +146,14 @@ export function createViewer(canvas, interior, { siteUrl = 'data/site.json', sub
     try {
       const site = await (await fetch(siteUrl)).json();
       const ground = satelliteGround({
-        material: (map) => new THREE.MeshStandardMaterial({ map, roughness: 1, color: new THREE.Color(1.25, 1.25, 1.25) }),
+        material: (map) => new THREE.MeshStandardMaterial({ map, roughness: 1, color: new THREE.Color().setScalar(site.gain?.ground ?? 1.25) }),
         onAttribution: (text) => hooks.onAttribution?.(text),
       });
       world.add(ground);
       worldParts.city = buildCity(world, site, ground.userData.rings);
-      worldParts.vodno = buildVodno(world, site.vodno);
-      subject?.(world, site);
+      // A site that streams a surveyed city (site.tiles) has its own horizon.
+      worldParts.vodno = site.tiles ? null : buildVodno(world, site.vodno);
+      subject?.(world, site, { camera: worldCam, renderer });
       worldParts.ready = true;
       applyLook();
     } catch (err) {

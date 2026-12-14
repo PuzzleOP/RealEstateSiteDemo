@@ -16,6 +16,7 @@ let KX = 111320 * Math.cos((ORIGIN.lat * Math.PI) / 180);
 export function useSite({ origin, axis }) {
   ORIGIN.lat = origin.lat;
   ORIGIN.lon = origin.lon;
+  ORIGIN.tz = origin.tz ?? null; // hours ahead of UTC all year, where the clocks are not Skopje's
   AXIS.x = [...axis.x];
   AXIS.z = [...axis.z];
   KX = 111320 * Math.cos((ORIGIN.lat * Math.PI) / 180);

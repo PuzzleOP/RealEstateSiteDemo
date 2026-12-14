@@ -5,6 +5,7 @@ import { LEVELS, ROOM_TYPES, VENUES, unitsForLevel, levelSummary, landmarkDistan
 import { saveGoogleKey } from './config.js';
 import { createStreetView, mapsUrl, satelliteUrl } from './streetview.js';
 import { createDayBar } from './daybar.js';
+import { drawDock } from './dock.js';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -34,7 +35,6 @@ const el = {
   tourSub: $('tour-sub'),
   tourHint: $('tour-hint'),
   tourLoading: $('tour-loading'),
-  viewpoints: $('viewpoints'),
   tourStreet: $('tour-street'),
   tourNote: $('tour-note'),
   tourCredit: $('tour-credit'),
@@ -410,11 +410,31 @@ function syncTourMode(mode) {
   $('tour-cutaway').setAttribute('aria-pressed', String(mode === 'dollhouse'));
   $('tour-walk').setAttribute('aria-pressed', String(mode === 'walk'));
   el.tourHint.textContent = HINTS[mode];
-  if (mode === 'dollhouse') markViewpoint(null);
+  markViewpoint(mode === 'dollhouse' ? null : tourAt);
 }
 
+// The bar under the room: where you stand (or the cutaway model) and the design, one field each.
+let tourRoom = null;
+let tourAt = null; // a viewpoint id, or null for the cutaway model and for walking freely
 function markViewpoint(id) {
-  for (const b of el.viewpoints.children) b.setAttribute('aria-pressed', String(b.dataset.id === id));
+  tourAt = id;
+  if (!tour || !tourRoom) return;
+  const walking = tour.mode === 'walk';
+  drawDock($('tour-dock'), [
+    {
+      pick: walking ? 'Standing at' : 'Showing', key: 'place', step: true, value: tourAt ?? (walking ? 'free' : 'model'),
+      options: [['model', 'Cutaway model'], ...tour.viewpoints.map((vp) => [vp.id, vp.label]), ...(walking && !tourAt ? [['free', 'Where you walked to']] : [])],
+      onPick: (place) => {
+        if (place === 'model') tour.setMode('dollhouse');
+        else if (place !== 'free') { tour.goTo(place); markViewpoint(place); }
+      },
+    },
+    tourRoom.designs.length > 1 && {
+      pick: 'Design', key: 'design', value: tourRoom.design,
+      options: tourRoom.designs.map((d) => [d.id, d.label]),
+      onPick: (design) => { tourRoom.setDesign(design); markViewpoint(tourAt); },
+    },
+  ]);
 }
 
 async function openTour(unit, returnFocus) {
@@ -447,27 +467,8 @@ async function openTour(unit, returnFocus) {
         },
       });
       tour.setTime(dayBar.hour, dayBar.season);
-      // The room in its designs: the same room in other finishes.
-      const designs = $('tour-designs');
-      designs.append(node('span', { text: 'Design' }));
-      for (const d of room.designs) {
-        designs.append(node('button', {
-          class: 'viewpoint', type: 'button', text: d.label, title: d.about, 'aria-pressed': String(d.id === room.design),
-          onclick: () => {
-            room.setDesign(d.id);
-            for (const b of designs.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.textContent === d.label));
-          },
-        }));
-      }
-      for (const vp of tour.viewpoints) {
-        el.viewpoints.append(node('button', {
-          class: 'viewpoint', type: 'button', text: vp.label, 'data-id': vp.id, 'aria-pressed': 'false',
-          onclick: () => {
-            tour.goTo(vp.id);
-            markViewpoint(vp.id);
-          },
-        }));
-      }
+      tourRoom = room;
+      markViewpoint(null);
     }
     tour.open(placeUnit(unit));
     showWindowModel();

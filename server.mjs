@@ -9,10 +9,13 @@ const port = Number(process.env.PORT) || 4173;
 
 const types = {
   '.html': 'text/html; charset=utf-8',
+  '.webp': 'image/webp',
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.wasm': 'application/wasm',
+  '.b3dm': 'application/octet-stream',
   '.geojson': 'application/geo+json; charset=utf-8',
   '.woff2': 'font/woff2',
   '.png': 'image/png',
@@ -22,7 +25,7 @@ const types = {
   '.ico': 'image/x-icon',
 };
 
-const served = ['index.html', 'hotel.html', 'showroom.html', 'property.html', 'css', 'js', 'data', 'vendor', 'assets'];
+const served = ['index.html', 'hotel.html', 'showroom.html', 'property.html', 'finder.html', 'stills.html', 'css', 'js', 'data', 'vendor', 'assets'];
 
 createServer(async (req, res) => {
   try {

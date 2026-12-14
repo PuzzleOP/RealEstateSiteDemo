@@ -68,7 +68,7 @@ function hourOf(shot, t) {
 
 /**
  * @param renderer the page's WebGLRenderer
- * @param coarse true on phones and tablets: the 4096 px files are used there
+ * @param coarse use the 4096 px panoramas in the default mode and on mobile
  * @param onShot called with the shot now on screen (or null) whenever that changes
  */
 export function createPanorama(renderer, { coarse = false, onShot } = {}) {
@@ -186,8 +186,9 @@ export function createPanorama(renderer, { coarse = false, onShot } = {}) {
     /** Sets up the photographs for the time now; false while there is nothing to draw yet. */
     prepare() {
       if (!set || !wanted) return false;
-      const a = texture(wanted.a);
-      const b = texture(wanted.b);
+      // At either end of a blend only one photograph contributes to the frame.
+      const a = texture(wanted.mix === 1 ? wanted.b : wanted.a);
+      const b = wanted.mix === 0 || wanted.mix === 1 ? a : texture(wanted.b);
       const u = material.uniforms;
       let front = null;
       if (a.ready && b.ready) {

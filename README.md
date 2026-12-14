@@ -36,8 +36,14 @@ Then open http://localhost:4173. Links can open one place directly:
 `hotel.html#room-310-inside` (that hotel room), `showroom.html#inside/A1-2-4/window` (the window
 view of the flat on floor 4), `property.html?p=cabin#stove` (a viewpoint of a listing).
 
-To host it, upload the folder as it is to any static host; there is no build step. The 3D
-models, textures and 360° photographs come to about 240 MB.
+For production, run `npm run build` with Node 18 or later in a clean checkout and serve
+only `dist/`. The build splits the embedded tree textures so the browser only downloads
+the species in use. The source files still work with `npm start`.
+
+The default tour uses 1K surfaces, 4K panoramas and a capped drawing buffer. For
+presentations, open `showroom.html?quality=high`, `hotel.html?quality=high` or
+`property.html?p=cabin&quality=high`. On supported desktops this restores 2K
+surfaces, 8K panoramas, the finest satellite layer and full-resolution shading.
 
 ## The demonstration listings
 
@@ -151,7 +157,7 @@ documentation and have not been run with a key yet. Never commit a key to this r
 | `js/eastgate.js` | East Gate Living: blocks, apartments, sun-hours on a window |
 | `data/eastgate.json` | Surroundings of East Gate Living (built by `tools/build-eastgate.py`) |
 | `js/geo.js` | Local coordinate frame and satellite imagery tiles |
-| `js/textures.js` | Texture loading (2048 px on desktop, 1024 px on phones) |
+| `js/textures.js` | Texture loading (1024 px by default, 2048 px for high detail on desktop) |
 | `js/streetview.js`, `js/config.js` | Google Street View and the key setting |
 | `js/data.js`, `js/map.js` | Hotel facts, room layout, the Leaflet map |
 | `data/site.json` | Building footprints in metres from the hotel (built by `tools/build-data.py`) |

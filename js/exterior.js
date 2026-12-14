@@ -1,6 +1,7 @@
 // The outside view: the hotel at dusk among the real building footprints of Centar,
 // with floors and rooms that can be picked directly on the facade.
 import * as THREE from 'three';
+import { SHADOW_SIZE, sizeRenderer } from './quality.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { DIM, LEVELS, unitsForLevel } from './data.js';
 import { satelliteGround } from './geo.js';
@@ -48,7 +49,6 @@ function rng(seed) {
 
 export function createExterior(canvas, site, callbacks = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
@@ -65,7 +65,9 @@ export function createExterior(canvas, site, callbacks = {}) {
   sun.position.set(-330, 150, 190);
   sun.target.position.set(0, 0, 0);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(4096, 4096);
+  sun.shadow.mapSize.set(SHADOW_SIZE, SHADOW_SIZE);
+  sun.shadow.autoUpdate = false;
+  sun.shadow.needsUpdate = true;
   Object.assign(sun.shadow.camera, { left: -260, right: 260, top: 200, bottom: -200, near: 50, far: 900 });
   sun.shadow.bias = -0.0005;
   sun.shadow.normalBias = 0.6;
@@ -381,7 +383,7 @@ export function createExterior(canvas, site, callbacks = {}) {
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (!w || !h) return;
-    renderer.setSize(w, h, false);
+    sizeRenderer(renderer, w, h);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     state.pan = clamp(state.pan, -panLimit(), panLimit());

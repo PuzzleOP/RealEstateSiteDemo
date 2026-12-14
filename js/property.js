@@ -286,8 +286,11 @@ window.addEventListener('keydown', (ev) => {
 tour.open({ yaw: 0 });
 tour.setTime(dayBar.hour, dayBar.season);
 setOutside(state.outside);
-modelsLoaded().then(() => {
-  $('loading').hidden = true;
-  const start = location.hash.slice(1);
-  if (plan.viewpoints.some((v) => v.id === start)) stand(start);
-});
+const start = location.hash.slice(1);
+if (plan.viewpoints.some((v) => v.id === start)) stand(start);
+// Once the first frame has painted, visitors can move around while furniture streams in.
+const loading = $('loading');
+requestAnimationFrame(() => requestAnimationFrame(() => {
+  if (!loading.hidden) loading.classList.add('is-streaming');
+}));
+modelsLoaded().then(() => { loading.hidden = true; });

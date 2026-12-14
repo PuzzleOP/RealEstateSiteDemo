@@ -125,7 +125,7 @@ function lightPool() {
  * Draws the ground and what stands on it. Returns `setNight(0..1)` for the lamps and
  * `tick(seconds)` for the wind in the leaves.
  */
-export function buildGrounds(scene, site) {
+export function buildGrounds(scene, site, onTreesReady) {
   const group = new THREE.Group();
   scene.add(group);
   const data = site.grounds;
@@ -204,12 +204,11 @@ export function buildGrounds(scene, site) {
   const wind = { value: 0 };
   const spots = data.trees || [];
   // The tree library is large: fetch it on the side and plant when it is there.
-  if (spots.length) import('../vendor/ez-tree/ez-tree.es.js').then(({ Tree }) => {
+  if (spots.length) import('../vendor/ez-tree/ez-tree.es.js').then(({ Tree, TreePreset }) => {
     const kinds = (COARSE ? ['Ash Small', 'Oak Small', 'Aspen Small'] : ['Ash Medium', 'Oak Medium', 'Ash Small']).map((preset, k) => {
       const tree = new Tree();
-      tree.loadPreset(preset);
-      tree.options.seed = 1200 + k * 733;
-      tree.generate();
+      // loadPreset generates immediately. Supply the final seed up front.
+      tree.loadFromJson({ ...structuredClone(TreePreset[preset]), seed: 1200 + k * 733 });
       const box = new THREE.Box3().setFromObject(tree);
       const bark = tree.branchesMesh.material;
       const leaf = tree.leavesMesh.material;
@@ -258,6 +257,7 @@ export function buildGrounds(scene, site) {
       trunks.frustumCulled = crowns.frustumCulled = false;
       group.add(trunks, crowns);
     }
+    onTreesReady?.();
   }).catch((err) => console.error('Could not grow the trees', err));
 
   // ---- Lamp posts along the footpaths --------------------------------------------------------

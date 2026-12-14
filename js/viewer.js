@@ -2,6 +2,7 @@
 // the real city outside its windows and the real sun moving over it. What the interior is
 // (a hotel room, an apartment) comes from a builder such as interior-deluxe.js.
 import * as THREE from 'three';
+import { HIGH, DETAILED, SHADOW_SIZE, sizeRenderer } from './quality.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
@@ -63,7 +64,6 @@ export function createViewer(canvas, interior, { siteUrl = 'data/site.json', sub
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.autoClear = false;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -85,7 +85,8 @@ export function createViewer(canvas, interior, { siteUrl = 'data/site.json', sub
   }
   let shade = null;
   if (light?.shade) {
-    shade = new ContactShade(scene, camera, 4, 4, undefined, { radius: 0.42, distanceExponent: 1.4, thickness: 1.2, scale: 1.15, samples: COARSE ? 8 : 16 }, { lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: COARSE ? 8 : 16 });
+    const samples = COARSE || !HIGH ? 8 : 16;
+    shade = new ContactShade(scene, camera, 4, 4, undefined, { radius: 0.42, distanceExponent: 1.4, thickness: 1.2, scale: 1.15, samples }, { lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples });
     shade.output = GTAOPass.OUTPUT.Off;
   }
   const shadeSize = new THREE.Vector2();
@@ -108,7 +109,7 @@ export function createViewer(canvas, interior, { siteUrl = 'data/site.json', sub
   if (light?.shadows) {
     const far = light.shadows;
     worldSun.castShadow = true;
-    worldSun.shadow.mapSize.set(COARSE ? 2048 : 4096, COARSE ? 2048 : 4096);
+    worldSun.shadow.mapSize.set(SHADOW_SIZE, SHADOW_SIZE);
     Object.assign(worldSun.shadow.camera, { left: -far, right: far, top: far, bottom: -far, near: 100, far: 1900 });
     worldSun.shadow.camera.updateProjectionMatrix();
     worldSun.shadow.bias = -0.0006;
@@ -126,7 +127,7 @@ export function createViewer(canvas, interior, { siteUrl = 'data/site.json', sub
   world.add(sky.mesh);
   const worldParts = { city: null, vodno: null, ready: false, loading: false };
   // Or, in place of the model: 360° photographs of a view, one for each time of day.
-  const photo = createPanorama(renderer, { coarse: COARSE, onShot: (shot) => hooks.onPhoto?.(shot) });
+  const photo = createPanorama(renderer, { coarse: !DETAILED, onShot: (shot) => hooks.onPhoto?.(shot) });
 
   async function buildWorld() {
     if (worldParts.ready || worldParts.loading) return;
@@ -557,7 +558,7 @@ export function createViewer(canvas, interior, { siteUrl = 'data/site.json', sub
     renderer.render(scene, camera);
     if (shade && !street) {
       renderer.getDrawingBufferSize(bufferSize);
-      const k = COARSE ? 0.5 : 1;
+      const k = COARSE ? 0.5 : HIGH ? 1 : 0.67;
       const w = Math.max(4, Math.round(bufferSize.x * k));
       const h = Math.max(4, Math.round(bufferSize.y * k));
       if (w !== shadeSize.x || h !== shadeSize.y) {
@@ -575,7 +576,7 @@ export function createViewer(canvas, interior, { siteUrl = 'data/site.json', sub
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (!w || !h) return;
-    renderer.setSize(w, h, false);
+    sizeRenderer(renderer, w, h);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
   }

@@ -5,6 +5,17 @@
 .pp-tools .viewpoint { background: transparent; border-color: rgba(246, 245, 241, 0.5); }
 .showroom .viewpoint.pp-go { background: var(--sun); border-color: var(--sun); color: var(--coal); }
 .sr-loading[hidden] { display: none; }
+.sr-loading.is-streaming {
+  inset: calc(var(--top) + 0.7rem) auto auto 50%;
+  transform: translateX(-50%);
+  padding: 0.45rem 0.9rem;
+  border-radius: 2rem;
+  color: white;
+  background: rgb(23 25 29 / 78%);
+  font: 500 0.78rem/1.4 system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
 
 .property .sr-sheet { bottom: 6rem; }
 .pp-designs { margin-top: 1rem; }

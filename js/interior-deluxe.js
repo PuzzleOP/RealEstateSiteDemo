@@ -1,14 +1,9 @@
-// The Deluxe Room, 31 m², as a cutaway model you can orbit and a space you can walk through.
-// Modelled on the hotel's own photographs of the room: walnut TV wall with a white desk,
-// watercolour panels over a walnut headboard, mustard armchair, tripod lamp, and a
-// marble bathroom behind a glass wall with blinds.
+// The Deluxe Room, 31 m², modelled on the hotel's own photographs of the room: walnut TV wall
+// with a white desk, watercolour panels over a walnut headboard, mustard armchair, tripod
+// lamp, and a marble bathroom behind a glass wall with blinds.
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { DIM, LEVELS } from './data.js';
-import { satelliteGround, bearing, toLatLon } from './geo.js';
-import { surface, boxUV, scaleUV } from './textures.js';
-import { buildCity, buildVodno } from './exterior.js';
+import { rng, tex, make, slab, rod, pleated, NOISE, standard as M, photo as P } from './kit.js';
 
 const W = 4.0; // room width (one facade bay)
 const D = 7.75; // depth, door wall (z = 0) to window wall
@@ -16,7 +11,6 @@ const H = 2.8;
 const BATH_X = 1.75; // partition between entry corridor and bathroom
 const BATH_Z = 2.6; // partition between bathroom and bedroom
 const EYE = 1.6;
-const RADIUS = 0.22;
 
 export const VIEWPOINTS = [
   { id: 'entrance', label: 'Entrance', pos: [0.95, 0.55], look: [1.7, 1.25, 6.5] },
@@ -42,34 +36,6 @@ const BLOCKS = [
   [3.05, 4, 1.43, 1.47], // shower screen
   [2.55, 2.95, 0, 0.6], // toilet
 ];
-
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const smooth = (t) => t * t * (3 - 2 * t);
-
-function rng(seed) {
-  let s = seed >>> 0;
-  return () => {
-    s = (s + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(s ^ (s >>> 15), 1 | s);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function tex(w, h, draw, { repeat, srgb = true } = {}) {
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  draw(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(c);
-  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
-  if (repeat) {
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(repeat[0], repeat[1]);
-  }
-  t.anisotropy = 8;
-  return t;
-}
 
 // ---- Drawn surfaces (the photographic ones come from textures.js) ---------------------
 
@@ -147,68 +113,6 @@ function blindsTexture() {
   });
 }
 
-// ---- Geometry helpers ------------------------------------------------------------------
-
-function make(parent, geo, mat, x, y, z, { cast = true, receive = true } = {}) {
-  // Photographic materials say how many metres one repeat covers; fit the UVs once.
-  const tile = mat.userData?.tile;
-  if (tile && !geo.userData.fitted) {
-    const p = geo.parameters || {};
-    const turn = !!mat.userData.turn;
-    if (geo.type === 'BoxGeometry') boxUV(geo, p.width, p.height, p.depth, tile, turn);
-    else if (geo.type === 'PlaneGeometry') scaleUV(geo, p.width, p.height, tile, turn);
-    else if (geo.type === 'SphereGeometry') scaleUV(geo, 1.8, 0.9, tile);
-    geo.userData.fitted = true;
-  }
-  const m = new THREE.Mesh(geo, mat);
-  m.position.set(x, y, z);
-  m.castShadow = cast;
-  m.receiveShadow = receive;
-  parent.add(m);
-  return m;
-}
-
-/** Box given by its min/max corners. */
-function slab(parent, x0, x1, y0, y1, z0, z1, mat, opts) {
-  return make(parent, new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), mat, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, opts);
-}
-
-function rod(parent, a, b, radius, mat) {
-  const va = new THREE.Vector3(...a);
-  const vb = new THREE.Vector3(...b);
-  const len = va.distanceTo(vb);
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, len, 10), mat);
-  m.position.copy(va).add(vb).multiplyScalar(0.5);
-  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vb.clone().sub(va).normalize());
-  m.castShadow = true;
-  parent.add(m);
-  return m;
-}
-
-function pleated(width, height, folds, depth) {
-  const geo = new THREE.PlaneGeometry(width, height, folds * 6, 1);
-  const p = geo.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const t = (p.getX(i) / width + 0.5) * folds * Math.PI * 2;
-    p.setZ(i, Math.sin(t) * depth);
-  }
-  geo.computeVertexNormals();
-  return geo;
-}
-
-const NOISE = `
-  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-  float noise(vec2 p) {
-    vec2 i = floor(p), f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
-  }
-  float fbm(vec2 p) {
-    float v = 0.0, a = 0.5;
-    for (int i = 0; i < 5; i++) { v += a * noise(p); p = p * 2.02 + 7.3; a *= 0.5; }
-    return v;
-  }`;
-
 // What is on the television: a log fire that never stops burning.
 function fireMaterial() {
   return new THREE.ShaderMaterial({
@@ -272,63 +176,8 @@ function fireMaterial() {
   });
 }
 
-// The sky over the real city outside the window; uNight fades it from day to dusk.
-function skyMaterial() {
-  return new THREE.ShaderMaterial({
-    uniforms: { uNight: { value: 1 } },
-    side: THREE.BackSide,
-    depthWrite: false,
-    fog: false,
-    toneMapped: false,
-    vertexShader: 'varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `
-      uniform float uNight;
-      varying vec3 vDir;
-      ${NOISE}
-      void main() {
-        vec3 d = normalize(vDir);
-        float h = d.y;
-        vec3 sunDir = normalize(vec3(-0.80, 0.30, 0.46));
-        float west = max(dot(normalize(d.xz + vec2(1e-5)), normalize(sunDir.xz)), 0.0);
-        vec3 day = mix(vec3(0.80, 0.88, 0.95), vec3(0.24, 0.50, 0.86), smoothstep(0.0, 0.55, h));
-        vec3 dusk = mix(vec3(0.33, 0.33, 0.50), vec3(0.03, 0.06, 0.17), smoothstep(0.0, 0.5, h));
-        dusk = mix(dusk, vec3(0.98, 0.56, 0.30), smoothstep(0.28, -0.02, h) * pow(west, 2.0) * 0.85);
-        vec3 col = mix(day, dusk, uNight);
-        if (h > 0.02) {
-          vec2 p = d.xz / (h + 0.12);
-          float c = smoothstep(0.5, 0.86, fbm(p * vec2(0.9, 2.1) + 3.1)) * smoothstep(0.02, 0.2, h);
-          col = mix(col, mix(vec3(1.0), vec3(0.42, 0.36, 0.48) + vec3(0.5, 0.22, 0.05) * west, uNight), c * 0.7);
-        }
-        gl_FragColor = vec4(col, 1.0);
-      }`,
-  });
-}
-
-// ---------------------------------------------------------------------------------------
-
-export function createRoomViewer(canvas, hooks = {}) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.autoClear = false;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-  const scene = new THREE.Scene();
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  pmrem.dispose();
-  const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 200);
-
-  // ---- Materials -------------------------------------------------------------------
-  const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...o });
-  // P: a photographed surface, `tile` metres to one repeat; `turn` lays the grain sideways.
-  const P = (name, tile, o = {}, turn = false) => {
-    const m = new THREE.MeshStandardMaterial({ roughness: 1, ...surface(name), ...o });
-    m.userData.tile = tile;
-    m.userData.turn = turn;
-    return m;
-  };
+/** Builds the room. The viewer walks it, lights it and puts the city outside its window. */
+export function buildDeluxe() {
   const soft = new THREE.Vector2(0.6, 0.6);
   const mat = {
     floor: P('floor', 1.5, { color: 0xd9d2cb }),
@@ -365,7 +214,6 @@ export function createRoomViewer(canvas, hooks = {}) {
 
   // ---- Shell: floor, walls (grouped so the near ones can be hidden), ceiling -----------
   const room = new THREE.Group();
-  scene.add(room);
   const walls = { W: new THREE.Group(), E: new THREE.Group(), N: new THREE.Group(), S: new THREE.Group(), P1: new THREE.Group(), P2: new THREE.Group() };
   Object.values(walls).forEach((g) => room.add(g));
   const ceiling = new THREE.Group();
@@ -603,105 +451,19 @@ export function createRoomViewer(canvas, hooks = {}) {
   // Dark caps for the wall tops, seen only from above in the cutaway.
   // (The floor slab's rim already reads as the cut line around the room.)
 
-  // ---- Outside the window: the real surroundings --------------------------------------
-  // A second scene holds Centar as it is: satellite imagery on the ground, the OpenStreetMap
-  // buildings standing on it, Vodno on the horizon. It is moved so that the room sits exactly
-  // where the chosen unit is in the hotel, at its real height and facing the way it faces.
-  const worldScene = new THREE.Scene();
-  const world = new THREE.Group();
-  worldScene.add(world);
-  const worldCam = new THREE.PerspectiveCamera(40, 1, 1.5, 24000);
-  const worldHemi = new THREE.HemisphereLight(0xcfe0ff, 0x8a8478, 1.9);
-  const worldSun = new THREE.DirectionalLight(0xfff1dc, 2.4);
-  world.add(worldHemi, worldSun, worldSun.target);
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(20000, 32, 16), skyMaterial());
-  sky.renderOrder = -10;
-  world.add(sky);
-  const worldParts = { city: null, vodno: null, ready: false };
 
-  async function buildWorld() {
-    if (worldParts.ready || worldParts.loading) return;
-    worldParts.loading = true;
-    try {
-      const site = await (await fetch('data/site.json')).json();
-      const base = new THREE.Mesh(
-        new THREE.CircleGeometry(19000, 48),
-        new THREE.MeshStandardMaterial({ color: 0x77806c, roughness: 1 }),
-      );
-      base.rotation.x = -Math.PI / 2;
-      base.position.y = -0.5;
-      world.add(base);
-      const ground = satelliteGround({
-        material: (map) => new THREE.MeshStandardMaterial({ map, roughness: 1, color: new THREE.Color(1.25, 1.25, 1.25) }),
-        onAttribution: (text) => hooks.onAttribution?.(text),
-      });
-      world.add(ground);
-      worldParts.city = buildCity(world, site, ground.userData.rings);
-      worldParts.vodno = buildVodno(world);
-      worldParts.ready = true;
-      applyLook();
-    } catch (err) {
-      console.error('Could not build the view outside the window', err);
-    }
-  }
-
-  // Unit placement: hotel-local coordinates of the room's origin and which way it faces.
-  const place = { x: 0, y: 0, sign: 1 };
-  function placeRoom(unit) {
-    const sign = unit?.side === 'N' ? -1 : 1;
-    const bay = unit?.bay0 ?? 12;
-    const box = LEVELS[unit?.level ?? 3].box;
-    place.sign = sign;
-    place.y = box.y0;
-    if (sign > 0) {
-      // South side: room x runs with the hotel's x, the window looks along +z.
-      place.x = DIM.bayX0 + bay * DIM.bayWidth;
-      world.rotation.y = 0;
-      world.position.set(-place.x, -place.y, D - box.hd);
-    } else {
-      // North side: the room is turned half a circle.
-      place.x = DIM.bayX0 + (bay + 1) * DIM.bayWidth;
-      world.rotation.y = Math.PI;
-      world.position.set(place.x, -place.y, D - box.hd);
-    }
-    world.updateMatrixWorld(true);
-  }
-
-  /** Where this room's window is on the map, and the compass bearing it looks along. */
-  function windowGeo() {
-    const box = LEVELS[level].box;
-    const x = place.x + place.sign * (W / 2);
-    const out = place.sign * (box.hd + 24);
-    return { ...toLatLon(x, out), heading: (bearing(0, place.sign) + 360) % 360, height: place.y + EYE };
-  }
-
-  // ---- Lights ----------------------------------------------------------------------
-  const hemi = new THREE.HemisphereLight(0xfff2e0, 0x4a3c30, 0.5);
-  scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xfff0d8, 3.2);
-  sun.position.set(W / 2 + 4.5, 6.5, D + 7);
-  sun.target.position.set(W / 2 - 0.4, 0, D - 3.2);
-  sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 26 });
-  sun.shadow.bias = -0.0004;
-  sun.shadow.normalBias = 0.03;
-  scene.add(sun, sun.target);
-  const dusk = new THREE.DirectionalLight(0x7f95d8, 0.7);
-  dusk.position.set(W / 2, 3, D + 6);
-  dusk.target.position.set(W / 2, 0.5, D - 3);
-  scene.add(dusk, dusk.target);
-
+  // ---- Lamps --------------------------------------------------------------------------
   const ceilingSpot = new THREE.SpotLight(0xffe2bd, 17, 7, 1.05, 0.85, 1.6);
   ceilingSpot.position.set(1.55, H - 0.04, 5.0);
   ceilingSpot.target.position.set(2.2, 0, 4.9);
   ceilingSpot.shadow.mapSize.set(1024, 1024);
   ceilingSpot.shadow.bias = -0.0006;
   ceilingSpot.shadow.normalBias = 0.03;
-  scene.add(ceilingSpot, ceilingSpot.target);
+  room.add(ceilingSpot, ceilingSpot.target);
   const point = (color, intensity, dist, x, y, z) => {
     const l = new THREE.PointLight(color, intensity, dist, 1.7);
     l.position.set(x, y, z);
-    scene.add(l);
+    room.add(l);
     return l;
   };
   const lamps = [
@@ -712,386 +474,53 @@ export function createRoomViewer(canvas, hooks = {}) {
     point(0xfff6ea, 1.9, 4.2, 2.85, 2.1, 1.25), // bathroom
     point(0xffffff, 0.9, 2.2, W - 0.45, 1.62, VZ), // mirror ring
   ];
-  const lampBase = lamps.map((l) => l.intensity);
-  const STUDIO = new THREE.Color(0x10141f);
-  const skyColor = new THREE.Color(0x0a1330);
   // The fire's own light on the room: warm, low, never quite still.
   const fireLight = new THREE.PointLight(0xff8a3c, 1.1, 4.2, 1.6);
   fireLight.position.set(0.55, 1.45, 4.6);
-  scene.add(fireLight);
-  let time = 'evening';
-  let level = 3;
-  let windowView = 'model'; // model | street
-  let streetReady = false;
-  const pov = { heading: null, pitch: null, fov: null };
-  const fwd = new THREE.Vector3();
-
-  function applyLook() {
-    const night = time === 'evening';
-    skyColor.set(night ? 0x0a1330 : 0x8fb8e6);
-    sky.material.uniforms.uNight.value = night ? 1 : 0;
-    worldScene.fog = night ? new THREE.Fog(0x39405f, 500, 9000) : new THREE.Fog(0xcbd9e8, 900, 16000);
-    worldHemi.color.set(night ? 0x7f95d8 : 0xcfe0ff);
-    worldHemi.groundColor.set(night ? 0x1a1e2c : 0x8a8478);
-    worldHemi.intensity = night ? 0.5 : 1.9;
-    worldSun.color.set(night ? 0xffb98c : 0xfff1dc);
-    worldSun.intensity = night ? 0.3 : 2.4;
-    // Low in the west at dusk, high in the south during the day (hotel-local directions).
-    worldSun.position.set(...(night ? [-800, 300, 460] : [100, 800, 600]));
-    if (worldParts.city) for (const w of worldParts.city.walls) w.emissiveIntensity = night ? 1.3 : 0.0;
-    if (worldParts.vodno) worldParts.vodno.material.color.setRGB(...(night ? [0.2, 0.24, 0.4] : [0.72, 0.84, 0.92]));
-    renderer.toneMappingExposure = night ? 0.98 : 0.95;
-    sun.visible = !night;
-    sun.castShadow = !night;
-    dusk.visible = night;
-    ceilingSpot.intensity = night ? 17 : 4;
-    ceilingSpot.castShadow = night;
-    hemi.intensity = night ? 0.42 : 1.05;
-    hemi.color.set(night ? 0xfff0dc : 0xf4f7ff);
-    scene.environmentIntensity = night ? 0.28 : 0.6;
-    lamps.forEach((l, i) => { l.intensity = lampBase[i] * (night ? 1 : 0.35); });
-    mat.pane.opacity = night ? 0.07 : 0.04;
-    mat.sheer.opacity = night ? 0.5 : 0.62;
-  }
-
-  // ---- Camera rigs -----------------------------------------------------------------
-  const controls = new OrbitControls(camera, canvas);
-  controls.enablePan = false;
-  controls.enableDamping = true;
-  controls.dampingFactor = 0.08;
-  controls.minDistance = 5.5;
-  controls.maxDistance = 17;
-  controls.minPolarAngle = 0.12;
-  controls.maxPolarAngle = 1.28;
-  controls.target.set(W / 2, 0.9, D / 2);
-  const ORBIT_HOME = new THREE.Vector3(-5.6, 8.6, 10.4);
-
-  const walk = { x: 0.95, z: 0.55, yaw: 0, pitch: -0.06, target: null, stuck: 0 };
-  const keys = new Set();
-  const marker = new THREE.Mesh(
-    new THREE.RingGeometry(0.13, 0.17, 40),
-    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }),
-  );
-  marker.rotation.x = -Math.PI / 2;
-  marker.position.y = 0.02;
-  marker.renderOrder = 3;
-  scene.add(marker);
-
-  let mode = 'dollhouse';
-  let tween = null;
-  let running = false;
-  let raf = 0;
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const lookTmp = new THREE.Vector3();
-
-  function yawPitchTo(from, to) {
-    const d = new THREE.Vector3().subVectors(to, from);
-    return { yaw: Math.atan2(-d.x, -d.z), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)) };
-  }
-
-  function free(x, z) {
-    if (x < RADIUS || x > W - RADIUS || z < RADIUS || z > D - 0.3) return false;
-    for (const [x0, x1, z0, z1] of BLOCKS) {
-      if (x > x0 - RADIUS && x < x1 + RADIUS && z > z0 - RADIUS && z < z1 + RADIUS) return false;
-    }
-    return true;
-  }
-
-  function moveBy(dx, dz) {
-    let moved = false;
-    if (free(walk.x + dx, walk.z)) { walk.x += dx; moved = moved || Math.abs(dx) > 1e-5; }
-    if (free(walk.x, walk.z + dz)) { walk.z += dz; moved = moved || Math.abs(dz) > 1e-5; }
-    return moved;
-  }
-
-  function startTween(toPos, toLook, toFov, seconds, done) {
-    const fromPos = camera.position.clone();
-    const fromLook = camera.position.clone().add(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(4));
-    if (mode === 'dollhouse') fromLook.copy(controls.target);
-    tween = { fromPos, toPos, fromLook, toLook, fromFov: camera.fov, toFov, t: 0, seconds: reducedMotion ? 0.001 : seconds, done };
-  }
-
-  function setMode(next, viewpointId = 'entrance') {
-    if (next === mode && !tween) return;
-    if (next === 'walk') {
-      const vp = VIEWPOINTS.find((v) => v.id === viewpointId) || VIEWPOINTS[0];
-      controls.enabled = false;
-      const toPos = new THREE.Vector3(vp.pos[0], EYE, vp.pos[1]);
-      const toLook = new THREE.Vector3(...vp.look);
-      mode = 'transition';
-      startTween(toPos, toLook, 68, 1.5, () => {
-        walk.x = vp.pos[0];
-        walk.z = vp.pos[1];
-        Object.assign(walk, yawPitchTo(toPos, toLook));
-        walk.target = null;
-        mode = 'walk';
-        hooks.onMode?.('walk');
-      });
-      hooks.onMode?.('walk');
-    } else {
-      controls.enabled = false;
-      const toLook = new THREE.Vector3(W / 2, 0.9, D / 2);
-      mode = 'transition';
-      startTween(ORBIT_HOME.clone(), toLook, 40, 1.4, () => {
-        controls.target.copy(toLook);
-        controls.enabled = true;
-        controls.update();
-        mode = 'dollhouse';
-      });
-      hooks.onMode?.('dollhouse');
-    }
-  }
-
-  function goTo(viewpointId) {
-    const vp = VIEWPOINTS.find((v) => v.id === viewpointId);
-    if (!vp) return;
-    if (mode !== 'walk') {
-      setMode('walk', viewpointId);
-      return;
-    }
-    const toPos = new THREE.Vector3(vp.pos[0], EYE, vp.pos[1]);
-    const toLook = new THREE.Vector3(...vp.look);
-    mode = 'transition';
-    startTween(toPos, toLook, 68, 1.1, () => {
-      walk.x = vp.pos[0];
-      walk.z = vp.pos[1];
-      Object.assign(walk, yawPitchTo(toPos, toLook));
-      walk.target = null;
-      mode = 'walk';
-    });
-  }
-
-  // ---- Walking input ---------------------------------------------------------------
-  const raycaster = new THREE.Raycaster();
-  const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-  let drag = null;
-
-  function floorPoint(ev) {
-    const r = canvas.getBoundingClientRect();
-    const ndc = new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
-    raycaster.setFromCamera(ndc, camera);
-    const p = raycaster.ray.intersectPlane(floorPlane, new THREE.Vector3());
-    if (!p || p.distanceTo(camera.position) > 12) return null;
-    p.x = clamp(p.x, RADIUS + 0.02, W - RADIUS - 0.02);
-    p.z = clamp(p.z, RADIUS + 0.02, D - 0.34);
-    return p;
-  }
-
-  canvas.addEventListener('pointerdown', (ev) => {
-    if (mode !== 'walk') return;
-    canvas.setPointerCapture(ev.pointerId);
-    drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, yaw: walk.yaw, pitch: walk.pitch, moved: false };
-  });
-  canvas.addEventListener('pointermove', (ev) => {
-    if (mode !== 'walk') return;
-    if (drag && drag.id === ev.pointerId) {
-      const dx = ev.clientX - drag.x;
-      const dy = ev.clientY - drag.y;
-      if (Math.abs(dx) > 5 || Math.abs(dy) > 5) drag.moved = true;
-      if (drag.moved) {
-        walk.yaw = drag.yaw + dx * 0.0046;
-        walk.pitch = clamp(drag.pitch + dy * 0.0046, -1.15, 1.15);
-        walk.target = null;
-      }
-      return;
-    }
-    if (ev.pointerType === 'mouse') {
-      const p = floorPoint(ev);
-      if (p && free(p.x, p.z)) {
-        marker.position.set(p.x, 0.02, p.z);
-        marker.material.opacity = 0.55;
-      } else marker.material.opacity = 0;
-    }
-  });
-  const endDrag = (ev) => {
-    if (!drag || drag.id !== ev.pointerId) return;
-    const wasDrag = drag.moved;
-    drag = null;
-    if (mode !== 'walk' || wasDrag) return;
-    const p = floorPoint(ev);
-    if (p) {
-      walk.target = p;
-      walk.stuck = 0;
-      marker.position.set(p.x, 0.02, p.z);
-      marker.material.opacity = 0.9;
-    }
-  };
-  canvas.addEventListener('pointerup', endDrag);
-  canvas.addEventListener('pointercancel', () => { drag = null; });
-  canvas.addEventListener('pointerleave', () => { if (!walk.target) marker.material.opacity = 0; });
-
-  const MOVE_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
-  const onKey = (ev) => {
-    if (!running || !MOVE_KEYS.includes(ev.code) || ev.ctrlKey || ev.metaKey || ev.altKey) return;
-    if (ev.target instanceof HTMLElement && ev.target.closest('input, textarea, select')) return;
-    if (ev.type === 'keydown') {
-      if (mode === 'walk') {
-        keys.add(ev.code);
-        ev.preventDefault();
-      }
-    } else keys.delete(ev.code);
-  };
-  window.addEventListener('keydown', onKey);
-  window.addEventListener('keyup', onKey);
-  window.addEventListener('blur', () => keys.clear());
-
-  // ---- Frame -----------------------------------------------------------------------
-  const clock = new THREE.Clock();
-
-  function updateWalk(dt) {
-    const turn = (keys.has('ArrowLeft') ? 1 : 0) - (keys.has('ArrowRight') ? 1 : 0);
-    if (turn) walk.yaw += turn * 1.9 * dt;
-    const fwd = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
-    const strafe = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0);
-    const speed = 1.7 * dt;
-    if (fwd || strafe) {
-      walk.target = null;
-      marker.material.opacity = 0;
-      const sin = Math.sin(walk.yaw);
-      const cos = Math.cos(walk.yaw);
-      const len = Math.hypot(fwd, strafe);
-      moveBy(((-sin * fwd + cos * strafe) / len) * speed, ((-cos * fwd - sin * strafe) / len) * speed);
-    } else if (walk.target) {
-      const dx = walk.target.x - walk.x;
-      const dz = walk.target.z - walk.z;
-      const dist = Math.hypot(dx, dz);
-      if (dist < 0.05) walk.target = null;
-      else {
-        const step = Math.min(dist, speed * 1.15);
-        const moved = moveBy((dx / dist) * step, (dz / dist) * step);
-        walk.stuck = moved ? 0 : walk.stuck + dt;
-        if (walk.stuck > 0.25) walk.target = null;
-      }
-      if (!walk.target) marker.material.opacity = 0;
-    } else if (marker.material.opacity > 0.56) marker.material.opacity -= dt;
-    camera.position.set(walk.x, EYE, walk.z);
-    camera.rotation.set(walk.pitch, walk.yaw, 0, 'YXZ');
-  }
-
-  function frame() {
-    raf = requestAnimationFrame(frame);
-    const dt = Math.min(clock.getDelta(), 0.1);
-    if (tween) {
-      tween.t = Math.min(1, tween.t + dt / tween.seconds);
-      const k = smooth(tween.t);
-      camera.position.lerpVectors(tween.fromPos, tween.toPos, k);
-      lookTmp.lerpVectors(tween.fromLook, tween.toLook, k);
-      camera.lookAt(lookTmp);
-      camera.fov = tween.fromFov + (tween.toFov - tween.fromFov) * k;
-      camera.updateProjectionMatrix();
-      if (tween.t >= 1) {
-        const done = tween.done;
-        tween = null;
-        done?.();
-      }
-    } else if (mode === 'walk') updateWalk(dt);
-    else controls.update();
-
-    // Hide whatever stands between the camera and the room.
-    const c = camera.position;
-    const inside = c.x > 0 && c.x < W && c.z > 0 && c.z < D && c.y < H;
-    ceiling.visible = inside;
-    walls.W.visible = c.x > 0;
-    walls.E.visible = c.x < W;
-    walls.N.visible = c.z > 0;
-    walls.S.visible = c.z < D;
-    walls.P1.visible = inside || c.x > BATH_X;
-    walls.P2.visible = inside || c.z < BATH_Z;
-    fire.uniforms.uTime.value = clock.elapsedTime;
-    const tf = clock.elapsedTime;
-    fireLight.intensity = (time === 'evening' ? 1.15 : 0.45) * (0.78 + 0.16 * Math.sin(tf * 9.1) + 0.1 * Math.sin(tf * 23.7 + 1.3));
-
-    // Behind the glass: Google Street View (the page shows it through a transparent
-    // canvas), the real surroundings in 3D, or the studio backdrop of the cutaway.
-    const street = inside && windowView === 'street' && streetReady;
-    if (street) {
-      renderer.setClearColor(0x000000, 0);
-      renderer.clear();
-      camera.getWorldDirection(fwd);
-      const heading = (bearing(fwd.x * place.sign, fwd.z * place.sign) + 360) % 360;
-      const pitch = THREE.MathUtils.radToDeg(Math.asin(clamp(fwd.y, -1, 1)));
-      const hfov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect));
-      if (heading !== pov.heading || pitch !== pov.pitch || hfov !== pov.fov) {
-        Object.assign(pov, { heading, pitch, fov: hfov });
-        hooks.onPov?.(heading, pitch, hfov);
-      }
-    } else if (inside && worldParts.ready) {
-      renderer.setClearColor(skyColor, 1);
-      renderer.clear();
-      worldCam.position.copy(camera.position);
-      worldCam.quaternion.copy(camera.quaternion);
-      if (worldCam.fov !== camera.fov || worldCam.aspect !== camera.aspect) {
-        worldCam.fov = camera.fov;
-        worldCam.aspect = camera.aspect;
-        worldCam.updateProjectionMatrix();
-      }
-      renderer.render(worldScene, worldCam);
-      renderer.clearDepth();
-    } else {
-      renderer.setClearColor(inside ? skyColor : STUDIO, 1);
-      renderer.clear();
-    }
-    renderer.render(scene, camera);
-  }
-
-  function resize() {
-    const w = canvas.clientWidth;
-    const h = canvas.clientHeight;
-    if (!w || !h) return;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-  }
-  new ResizeObserver(resize).observe(canvas);
+  room.add(fireLight);
+  let night = 1;
 
   return {
+    size: { w: W, d: D, h: H },
+    eye: EYE,
+    group: room,
+    ceiling,
+    // Parts that are taken away when they stand between the camera and the room.
+    cutaway: [
+      { group: walls.W, show: (c) => c.x > 0 },
+      { group: walls.E, show: (c) => c.x < W },
+      { group: walls.N, show: (c) => c.z > 0 },
+      { group: walls.S, show: (c) => c.z < D },
+      { group: walls.P1, show: (c, inside) => inside || c.x > BATH_X },
+      { group: walls.P2, show: (c, inside) => inside || c.z < BATH_Z },
+    ],
+    blocks: BLOCKS,
     viewpoints: VIEWPOINTS,
-    open(unit) {
-      level = unit?.level ?? 3;
-      placeRoom(unit);
-      buildWorld();
-      applyLook();
-      resize();
-      tween = null;
-      mode = 'dollhouse';
-      camera.fov = 40;
-      camera.updateProjectionMatrix();
-      camera.position.copy(ORBIT_HOME);
-      controls.target.set(W / 2, 0.9, D / 2);
-      controls.enabled = true;
-      controls.update();
-      keys.clear();
-      marker.material.opacity = 0;
-      if (!running) {
-        running = true;
-        clock.getDelta();
-        raf = requestAnimationFrame(frame);
-      }
-      hooks.onMode?.('dollhouse');
+    orbit: { home: [-5.6, 8.6, 10.4], target: [W / 2, 0.9, D / 2], min: 5.5, max: 17 },
+    // The window: its centre, and the way it faces, in the room's own frame.
+    window: { x: W / 2, z: D, nx: 0, nz: 1 },
+    lamps: lamps.map((light) => ({ light, base: light.intensity })),
+    spot: ceilingSpot,
+    setLook(look) {
+      night = look.night;
+      mat.pane.opacity = 0.04 + 0.03 * night;
+      mat.sheer.opacity = 0.62 - 0.12 * night;
     },
-    close() {
-      running = false;
-      cancelAnimationFrame(raf);
-      keys.clear();
-    },
-    setMode,
-    goTo,
-    setTime(next) {
-      time = next === 'day' ? 'day' : 'evening';
-      applyLook();
-    },
-    get time() {
-      return time;
-    },
-    /** 'model' shows the 3D surroundings; 'street' leaves the glass clear for Street View. */
-    setWindowView(next, ready = true) {
-      windowView = next === 'street' ? 'street' : 'model';
-      streetReady = ready;
-      pov.heading = null;
-    },
-    windowGeo,
-    get mode() {
-      return mode;
+    tick(t) {
+      fire.uniforms.uTime.value = t;
+      fireLight.intensity = (0.45 + 0.7 * night) * (0.78 + 0.16 * Math.sin(t * 9.1) + 0.1 * Math.sin(t * 23.7 + 1.3));
     },
   };
+}
+
+/** Where a hotel unit's room stands in the model: its origin, floor height and turn. */
+export function deluxePlacement(unit) {
+  const north = unit?.side === 'N';
+  const bay = unit?.bay0 ?? 12;
+  const box = LEVELS[unit?.level ?? 3].box;
+  // South side: room x runs with the hotel's x and the window looks along +z.
+  // North side: the room is turned half a circle.
+  return north
+    ? { x: DIM.bayX0 + (bay + 1) * DIM.bayWidth, z: -(box.hd - D), y: box.y0, yaw: Math.PI }
+    : { x: DIM.bayX0 + bay * DIM.bayWidth, z: box.hd - D, y: box.y0, yaw: 0 };
 }

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>East Gate Living, Skopje: apartment presentation (concept)</title>
+  <meta name="description" content="Pick an apartment on the building, open its floor plan, walk through it in 3D and see the view from its window at any time of day.">
+  <meta name="theme-color" content="#1b1d21">
+  <link rel="preload" href="vendor/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/showroom.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body class="showroom">
+  <main class="sr" id="sr" data-view="overview">
+    <canvas class="sr-canvas" id="aerial" aria-label="3D model of East Gate Living and the streets around it. Drag to turn it."></canvas>
+    <canvas class="sr-canvas" id="tour" hidden aria-label="3D interior of the apartment. Drag to look around, click the floor to walk."></canvas>
+    <div class="sr-labels" id="labels" aria-hidden="true"></div>
+
+    <header class="sr-top">
+      <div class="sr-brand">
+        <h1 id="title">East Gate Living</h1>
+        <p id="subtitle">Belasica 2, Gazi Baba, Skopje</p>
+      </div>
+      <div id="daybar"></div>
+    </header>
+
+    <section class="sr-intro" id="intro" aria-labelledby="intro-title">
+      <h2 id="intro-title">See the flat before you visit it</h2>
+      <p>Pick an apartment on the building, open its plan, walk through it and stand at its window at any hour of the day.</p>
+      <button type="button" class="button button-accent" data-go="apartments">Choose an apartment</button>
+    </section>
+
+    <aside class="sr-panel" id="panel" hidden aria-live="polite"></aside>
+    <section class="sr-sheet" id="sheet" hidden></section>
+
+    <div class="sr-inside" id="inside" hidden>
+      <p class="sr-hint" id="hint"></p>
+      <div class="sr-views sr-outside" id="outside" role="group" aria-label="What is shown outside the windows"></div>
+      <div class="sr-views" id="views" role="group" aria-label="Places to stand in the apartment"></div>
+    </div>
+
+    <nav class="sr-menu" id="menu" aria-label="Presentation">
+      <button type="button" data-go="overview" aria-pressed="true">Overview</button>
+      <button type="button" data-go="apartments" aria-pressed="false">Apartments</button>
+      <button type="button" data-go="compare" aria-pressed="false">Compare <span id="compare-count">(0)</span></button>
+      <button type="button" data-go="location" aria-pressed="false">Location</button>
+      <button type="button" data-go="gallery" aria-pressed="false">Gallery</button>
+      <button type="button" data-go="highlights" aria-pressed="false">Highlights</button>
+    </nav>
+
+    <p class="sr-credit" id="credit">Independent concept presentation, not made by or for the developer. Plan and building data: eastgateliving.mk. Map data © OpenStreetMap contributors.</p>
+    <div class="sr-loading" id="loading">Building the neighbourhood</div>
+  </main>
+  <script type="module" src="js/showroom.js"></script>
+</body>
+</html>

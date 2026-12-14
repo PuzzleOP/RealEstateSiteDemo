@@ -26,6 +26,8 @@ POLYHAVEN = {
     'stone': 'sandstone_blocks_08',
     'plinth': 'granite_tile',
     'roof': 'gravel_concrete_02',
+    'oak': 'oak_veneer_01',
+    'asphalt': 'asphalt_02',
 }
 AMBIENTCG = {
     'marble': 'Marble012',
@@ -35,6 +37,9 @@ AMBIENTCG = {
     'boucle': 'Fabric086',
     'carpet': 'Carpet016',
     'paving': 'PavingStones128',
+    'grass': 'Grass001',
+    'linen': 'Fabric030',
+    'greytile': 'Tiles101',
 }
 # Whole building fronts, for the neighbours of the hotel: the daytime variant of each, and
 # the variant of the same front whose lit windows make its night map.

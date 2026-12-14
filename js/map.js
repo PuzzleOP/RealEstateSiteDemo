@@ -5,6 +5,14 @@ import { HOTEL, LANDMARKS } from './data.js';
 
 const HOTEL_LL = [HOTEL.lat, HOTEL.lon];
 
+// Leaflet treats a tooltip string as HTML. Building names come from OpenStreetMap, which
+// anyone can edit, so they go in as text.
+function label(text) {
+  const span = document.createElement('span');
+  span.textContent = text;
+  return span;
+}
+
 async function getJson(url) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${url}: ${res.status}`);
@@ -44,11 +52,11 @@ export async function createMap(el) {
     onEachFeature(f, layer) {
       const p = f.properties;
       if (p.role === 'hotel') {
-        layer.bindTooltip(HOTEL.name, { permanent: true, direction: 'top', className: 'map-tip map-tip-hotel', offset: [0, -4] });
+        layer.bindTooltip(label(HOTEL.name), { permanent: true, direction: 'top', className: 'map-tip map-tip-hotel', offset: [0, -4] });
       } else if (p.role === 'mall') {
-        layer.bindTooltip('Diamond Mall', { permanent: true, direction: 'bottom', className: 'map-tip' });
+        layer.bindTooltip(label('Diamond Mall'), { permanent: true, direction: 'bottom', className: 'map-tip' });
       } else if (p.name) {
-        layer.bindTooltip(p.name, { sticky: true, className: 'map-tip' });
+        layer.bindTooltip(label(p.name), { sticky: true, className: 'map-tip' });
       }
       layer.on('mouseover', () => layer.setStyle(styleFor(p.role, true)));
       layer.on('mouseout', () => layer.setStyle(styleFor(p.role, false)));
@@ -58,7 +66,7 @@ export async function createMap(el) {
   for (const lm of LANDMARKS) {
     if (lm.name === 'Diamond Mall') continue; // already labelled on its footprint
     L.circleMarker([lm.lat, lm.lon], { radius: 6, color: '#202725', weight: 2, fillColor: '#f3f0e9', fillOpacity: 1 })
-      .bindTooltip(lm.name, { className: 'map-tip', direction: 'top', offset: [0, -6] })
+      .bindTooltip(label(lm.name), { className: 'map-tip', direction: 'top', offset: [0, -6] })
       .addTo(map);
   }
 

@@ -653,7 +653,7 @@ export function buildCity(scene, site, rings) {
   const FINE = rings.length - 1;
 
   for (const b of site.buildings) {
-    if (b.role === 'hotel') continue;
+    if (b.role === 'hotel' || b.role === 'subject') continue;
     const ring = b.pts.slice(0, -1);
     if (ring.length < 3) continue;
     const shape = new THREE.Shape(ring.map(([x, z]) => new THREE.Vector2(x, -z)));
@@ -736,11 +736,14 @@ export function buildCity(scene, site, rings) {
     scene.add(deck);
   }
 
-  // Street trees along Zeleznicka and around the forecourt.
+  // Street trees: the site's own list, or those along Zeleznicka and around the hotel forecourt.
   const treeRand = rng(5);
   const spots = [];
-  for (let x = -40; x <= 110; x += 13) spots.push([x + treeRand() * 3, 22 + treeRand() * 2]);
-  for (let a = 1.95; a < 2.95; a += 0.3) spots.push([-76 - Math.sin(a) * 22, Math.cos(a) * 25]);
+  if (site.trees) spots.push(...site.trees);
+  else {
+    for (let x = -40; x <= 110; x += 13) spots.push([x + treeRand() * 3, 22 + treeRand() * 2]);
+    for (let a = 1.95; a < 2.95; a += 0.3) spots.push([-76 - Math.sin(a) * 22, Math.cos(a) * 25]);
+  }
   const crown = new THREE.InstancedMesh(
     new THREE.IcosahedronGeometry(1, 1),
     new THREE.MeshStandardMaterial({ color: 0x4f7a3c, roughness: 1, flatShading: true }),
@@ -767,7 +770,7 @@ export function buildCity(scene, site, rings) {
 
 // Vodno, drawn where it really stands: the Millennium Cross is about 3.9 km from the hotel,
 // almost straight out from the long south facade, some 820 m above the city.
-export function buildVodno(scene) {
+export function buildVodno(scene, at = [-650, 3900]) {
   const tex = canvasTexture(1024, 256, (g, w, h) => {
     g.clearRect(0, 0, w, h);
     const ridge = (t) => {
@@ -798,8 +801,8 @@ export function buildVodno(scene) {
     new THREE.PlaneGeometry(8600, 900),
     new THREE.MeshBasicMaterial({ map: tex, transparent: true, fog: false, depthWrite: false }),
   );
-  mesh.position.set(-650, 448, 3900);
-  mesh.rotation.y = Math.PI;
+  mesh.position.set(at[0], 448, at[1]);
+  mesh.rotation.y = Math.atan2(-at[0], -at[1]); // face the middle of the model
   mesh.renderOrder = -5;
   scene.add(mesh);
   return mesh;

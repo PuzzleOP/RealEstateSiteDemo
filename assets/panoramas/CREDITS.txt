@@ -1,0 +1,14 @@
+360° photographs shown behind the windows in "Photo" mode. All from Poly Haven, CC0.
+They are sample views of other places, not the view from the apartment.
+
+lake/dawn: "qwantani_dawn" by Greg Zaal, Jarod Guest, https://polyhaven.com/a/qwantani_dawn
+lake/sunrise: "qwantani_sunrise" by Greg Zaal, Jarod Guest, https://polyhaven.com/a/qwantani_sunrise
+lake/morning: "qwantani_morning" by Jarod Guest, https://polyhaven.com/a/qwantani_morning
+lake/noon: "qwantani_noon" by Greg Zaal, Jarod Guest, https://polyhaven.com/a/qwantani_noon
+lake/afternoon: "qwantani_afternoon" by Greg Zaal, Jarod Guest, https://polyhaven.com/a/qwantani_afternoon
+lake/late-afternoon: "qwantani_late_afternoon" by Greg Zaal, Jarod Guest, https://polyhaven.com/a/qwantani_late_afternoon
+lake/sunset: "qwantani_sunset" by Greg Zaal, Jarod Guest, https://polyhaven.com/a/qwantani_sunset
+lake/dusk: "qwantani_dusk_2" by Greg Zaal, Jarod Guest, https://polyhaven.com/a/qwantani_dusk_2
+lake/night: "qwantani_night" by Greg Zaal, Jarod Guest, https://polyhaven.com/a/qwantani_night
+bay/dawn: "signal_hill_dawn" by Greg Zaal, Rico Cilliers, https://polyhaven.com/a/signal_hill_dawn
+bay/sunrise: "signal_hill_sunrise" by Greg Zaal, Rico Cilliers, https://polyhaven.com/a/signal_hill_sunrise

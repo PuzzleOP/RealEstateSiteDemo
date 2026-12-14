@@ -6,29 +6,38 @@
 import * as THREE from 'three';
 import { googleKey } from './config.js';
 
+// The hotel's frame is the default. Another site calls useSite() with the origin and axes
+// from its own data file before anything is built.
 export const ORIGIN = { lat: 41.9908333, lon: 21.427016 };
-const KX = 111320 * Math.cos((ORIGIN.lat * Math.PI) / 180);
+export const AXIS = { x: [0.8519, -0.5236], z: [-0.5236, -0.8519] }; // local x and z as (east, north)
 const KY = 110574;
-const UX = 0.8519, UY = -0.5236; // local x as (east, north)
-const VX = -0.5236, VY = -0.8519; // local z as (east, north)
+let KX = 111320 * Math.cos((ORIGIN.lat * Math.PI) / 180);
+
+export function useSite({ origin, axis }) {
+  ORIGIN.lat = origin.lat;
+  ORIGIN.lon = origin.lon;
+  AXIS.x = [...axis.x];
+  AXIS.z = [...axis.z];
+  KX = 111320 * Math.cos((ORIGIN.lat * Math.PI) / 180);
+}
 
 export function toLocal(lat, lon) {
   const e = (lon - ORIGIN.lon) * KX;
   const n = (lat - ORIGIN.lat) * KY;
-  return [e * UX + n * UY, e * VX + n * VY];
+  return [e * AXIS.x[0] + n * AXIS.x[1], e * AXIS.z[0] + n * AXIS.z[1]];
 }
 
 export function toLatLon(x, z) {
   // The axes are orthonormal, so the inverse is the transpose.
-  const e = x * UX + z * VX;
-  const n = x * UY + z * VY;
+  const e = x * AXIS.x[0] + z * AXIS.z[0];
+  const n = x * AXIS.x[1] + z * AXIS.z[1];
   return { lat: ORIGIN.lat + n / KY, lon: ORIGIN.lon + e / KX };
 }
 
 /** Compass bearing, in degrees, of a direction given in the local frame. */
 export function bearing(dx, dz) {
-  const e = dx * UX + dz * VX;
-  const n = dx * UY + dz * VY;
+  const e = dx * AXIS.x[0] + dz * AXIS.z[0];
+  const n = dx * AXIS.x[1] + dz * AXIS.z[1];
   return (Math.atan2(e, n) * 180) / Math.PI;
 }
 

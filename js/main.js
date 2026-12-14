@@ -4,6 +4,7 @@ import { createExterior, CLIMB } from './exterior.js';
 import { LEVELS, ROOM_TYPES, VENUES, unitsForLevel, levelSummary, landmarkDistances } from './data.js';
 import { saveGoogleKey } from './config.js';
 import { createStreetView, mapsUrl, satelliteUrl } from './streetview.js';
+import { createDayBar } from './daybar.js';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -51,6 +52,7 @@ const state = {
 let exterior = null;
 let tour = null;
 let tourReturnFocus = null;
+let placeUnit = null;
 
 const PICK_ON = 0.97;
 const PICK_OFF = 0.94;
@@ -430,15 +432,20 @@ async function openTour(unit, returnFocus) {
       el.tourLoading.hidden = false;
       el.tourLoading.textContent = 'Preparing the room';
       await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
-      const { createRoomViewer } = await import('./room.js');
-      tour = createRoomViewer(el.tourCanvas, {
-        onMode: syncTourMode,
-        onPov: (heading, pitch, hfov) => street.setPov(heading, pitch, hfov),
-        onAttribution: (text) => {
-          imageryCredit = `${text}. Buildings © OpenStreetMap contributors.`;
-          if (windowView === 'model') el.tourCredit.textContent = imageryCredit;
+      const [{ createViewer }, deluxe] = await Promise.all([import('./viewer.js'), import('./interior-deluxe.js')]);
+      placeUnit = deluxe.deluxePlacement;
+      tour = createViewer(el.tourCanvas, deluxe.buildDeluxe(), {
+        hooks: {
+          onMode: syncTourMode,
+          onPov: (heading, pitch, hfov) => street.setPov(heading, pitch, hfov),
+          onAttribution: (text) => {
+            imageryCredit = `${text}. Buildings © OpenStreetMap contributors.`;
+            if (windowView === 'model') el.tourCredit.textContent = imageryCredit;
+          },
+          onLook: (look, sun) => dayBar.note(sun.onWindow ? 'Direct sun on this window' : look.up > 0.5 ? 'This window is in shade' : ''),
         },
       });
+      tour.setTime(dayBar.hour, dayBar.season);
       for (const vp of tour.viewpoints) {
         el.viewpoints.append(node('button', {
           class: 'viewpoint', type: 'button', text: vp.label, 'data-id': vp.id, 'aria-pressed': 'false',
@@ -449,7 +456,7 @@ async function openTour(unit, returnFocus) {
         }));
       }
     }
-    tour.open(unit);
+    tour.open(placeUnit(unit));
     showWindowModel();
     el.tourLoading.hidden = true;
   } catch (err) {
@@ -554,6 +561,7 @@ $('tour-view-street').addEventListener('click', showWindowStreet);
 function closeTour() {
   if (el.tour.hidden) return;
   tour?.close();
+  dayBar.stop();
   street.hide();
   el.tour.hidden = true;
   document.documentElement.style.overflow = '';
@@ -567,13 +575,10 @@ $('tour-walk').addEventListener('click', () => {
   tour?.setMode('walk');
   markViewpoint('entrance');
 });
-for (const [id, time] of [['tour-evening', 'evening'], ['tour-day', 'day']]) {
-  $(id).addEventListener('click', () => {
-    tour?.setTime(time);
-    $('tour-evening').setAttribute('aria-pressed', String(time === 'evening'));
-    $('tour-day').setAttribute('aria-pressed', String(time === 'day'));
-  });
-}
+const dayBar = createDayBar($('tour-daybar'), {
+  hour: 19.5,
+  onChange: (hour, season) => tour?.setTime(hour, season),
+});
 el.tourCanvas.addEventListener('pointerdown', () => {
   if (tour?.mode === 'walk') markViewpoint(null);
 });

@@ -1,0 +1,19 @@
+{
+  "name": "limak-skopje",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Concept website for Limak Skopje Luxury Hotel with a 3D building picker and a walkable room.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "build:data": "python tools/build-data.py"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "@fontsource/marcellus": "^5.3.1",
+    "leaflet": "^1.9.4",
+    "three": "^0.171.0"
+  }
+}

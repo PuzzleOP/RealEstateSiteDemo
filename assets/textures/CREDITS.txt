@@ -1,0 +1,20 @@
+Surface and facade textures, all CC0 1.0 (public domain dedication).
+
+floor: "laminate_floor_02", Poly Haven, CC0, https://polyhaven.com/a/laminate_floor_02
+walnut: "walnut_veneer", Poly Haven, CC0, https://polyhaven.com/a/walnut_veneer
+stone: "sandstone_blocks_08", Poly Haven, CC0, https://polyhaven.com/a/sandstone_blocks_08
+plinth: "granite_tile", Poly Haven, CC0, https://polyhaven.com/a/granite_tile
+roof: "gravel_concrete_02", Poly Haven, CC0, https://polyhaven.com/a/gravel_concrete_02
+marble: "Marble012", ambientCG, CC0, https://ambientcg.com/view?id=Marble012
+bathfloor: "Tiles138", ambientCG, CC0, https://ambientcg.com/view?id=Tiles138
+plaster: "Plaster001", ambientCG, CC0, https://ambientcg.com/view?id=Plaster001
+weave: "Fabric062", ambientCG, CC0, https://ambientcg.com/view?id=Fabric062
+boucle: "Fabric086", ambientCG, CC0, https://ambientcg.com/view?id=Fabric086
+carpet: "Carpet016", ambientCG, CC0, https://ambientcg.com/view?id=Carpet016
+paving: "PavingStones128", ambientCG, CC0, https://ambientcg.com/view?id=PavingStones128
+facade_a: "Facade018A" with the lit windows of "Facade018B", ambientCG, CC0, https://ambientcg.com/view?id=Facade018A
+facade_b: "Facade019A" with the lit windows of "Facade019B", ambientCG, CC0, https://ambientcg.com/view?id=Facade019A
+facade_c: "Facade020A" with the lit windows of "Facade020B", ambientCG, CC0, https://ambientcg.com/view?id=Facade020A
+facade_d: "Facade022A" with the lit windows of "Facade022C", ambientCG, CC0, https://ambientcg.com/view?id=Facade022A
+facade_e: "Facade024A" with the lit windows of "Facade024C", ambientCG, CC0, https://ambientcg.com/view?id=Facade024A
+facade_f: "Facade025A" with the lit windows of "Facade025C", ambientCG, CC0, https://ambientcg.com/view?id=Facade025A

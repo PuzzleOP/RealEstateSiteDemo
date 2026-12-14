@@ -1,0 +1,50 @@
+PARAGON LIC    /    LONG ISLAND CITY, NEW YORK
+Interactive sales concept    •    December 14, 2026
+
+OPEN THE WALKTHROUGH
+
+Open Paragon LIC.html in a WebGL 2 browser such as Chrome or Edge. The walkthrough works offline. The live sources linked below require internet access.
+
+Choose a window or select Residences. Start with 10G, then use Homes to compare 10E on the same floor. The second home adds a separate office and a powder room. Select 12F to explore a balcony, or 16G for a three-bedroom layout.
+
+• Drag to orbit, use + and − to zoom and select the circular arrow to reset.
+• View 3D keeps the current rendering aligned as you begin to rotate. View render restores the opening camera.
+• Plan tilts the same model overhead. Pick a number to go inside. Original plan shows the developer’s drawing. Click the drawing to zoom.
+• Inside opens the furnished 3D model. Drag to look around and use WASD or the round directional pad to walk. Use the wheel, pinch or + and − to zoom. The arrows move between the camera stops. Reset returns to the current starting point.
+• Clean view hides the interface for a clear look at the model. Choose Show controls or press H to return. Gallery opens the developer’s reference photography.
+• Building returns to the exterior. Site shows the mapped blocks. Select Waterfront for the wider neighborhood. See Geography and sources.txt for coverage and limitations. Gallery includes the building, interiors, amenities and neighborhood.
+• Keyboard shortcuts 1–5 select the homes. Escape closes a dialog or returns to the tower. The viewer follows your reduced motion setting.
+
+THE FIVE RESIDENCES
+
+Home    Type                  Baths     Interior      Asking price
+3F      Studio                1           419 ft²       $765,000
+10G     One bedroom           1           649 ft²     $1,100,000
+10E     One bedroom + office  1.5         809 ft²     $1,345,000
+12F     Two bedrooms          2         1,234 ft²     $2,180,000
+16G     Three bedrooms        3         1,309 ft²     $2,455,000
+
+The project website uses 5-45 46th Avenue. Published floor plans also identify 45-40 Vernon Boulevard. The published drawing for 12F labels the balcony 74 ft² and the availability table lists 93 ft² of exterior area. The model follows the drawing.
+
+SCOPE AND SOURCES
+
+An independent private demonstration for a potential SERHANT. New Development presentation. The developer and sales team have not commissioned or approved this work. Prices and floor areas reflect the public availability page consulted on December 14, 2026. Confirm current pricing, availability, completion and occupancy with the sales team.
+
+The model follows the public plans. Materials, furniture, illumination and clearances are illustrative. The 3D model uses editable geometry and textured surfaces. Daylight, contact shadows and ambient light are calculated from the model. Earlier image-based enhancements remain in Building, Site and the cutaway presentation. Inside uses real-time 3D geometry throughout. Street and shoreline positions follow OpenStreetMap. Building footprints and heights draw on NYC Open Data and OpenStreetMap. Window locations, façades, lighting and skyline details are approximate. Verify all geometry and secure permissions for third-party materials before public use.
+
+Plans, project artwork and gallery images belong to their respective rights holders.
+https://www.paragonlic.com/availability
+https://www.paragonlic.com/residences
+https://www.paragonlic.com/amenities
+https://www.paragonlic.com/neighborhood
+https://www.paragonlic.com/team
+https://serhant.com/developments/paragon-lic
+
+Street data © OpenStreetMap contributors, ODbL
+https://www.openstreetmap.org/copyright
+
+See NYC development research.html for the comparison of brokerages. Source addresses.txt includes the original plan and gallery asset URLs. See ImageGen prompts.txt for the sky and enhancement prompts for the exterior, district and cutaways. The Source folder includes the editable Three.js viewer and instructions for rebuilding it.
+
+The viewer targets 1920 × 1080 and adapts to window shape, pixel density and GPU limits. The 3D views folder includes Full HD captures of the live model.
+
+The 3D models folder includes one GLB file per residence. Import a file into Blender or another glTF 2.0 editor. Select an interior camera to look inside the enclosed apartment. Textures, lighting and camera positions are included. The viewer adds procedural fabric and surface detail, live reflections, district scenery and localized lighting that may look different in other software.

@@ -1,0 +1,86 @@
+{
+  "Building": [
+    {
+      "filename": "home4.jpg",
+      "title": "Paragon LIC"
+    },
+    {
+      "filename": "amenities9.png",
+      "title": "Lobby"
+    },
+    {
+      "filename": "home5.png",
+      "title": "Landscaped courtyard"
+    },
+    {
+      "filename": "home6.png",
+      "title": "Outdoor terraces"
+    }
+  ],
+  "Interiors": [
+    {
+      "filename": "residences2.jpg",
+      "title": "Living room"
+    },
+    {
+      "filename": "residences3.jpg",
+      "title": "Kitchen"
+    },
+    {
+      "filename": "residences1.png",
+      "title": "Bedroom"
+    },
+    {
+      "filename": "residences4.jpg",
+      "title": "Bathroom"
+    },
+    {
+      "filename": "residences5.jpg",
+      "title": "Powder room"
+    }
+  ],
+  "Amenities": [
+    {
+      "filename": "amenities10.png",
+      "title": "Residents’ lounge"
+    },
+    {
+      "filename": "amenities2.png",
+      "title": "Fitness center"
+    },
+    {
+      "filename": "amenities3.png",
+      "title": "Golf simulator"
+    },
+    {
+      "filename": "amenities4.jpg",
+      "title": "Outdoor recreation"
+    },
+    {
+      "filename": "amenities5.png",
+      "title": "Private dining"
+    },
+    {
+      "filename": "amenities6.png",
+      "title": "Screening room"
+    },
+    {
+      "filename": "amenities7.png",
+      "title": "Children’s playroom"
+    },
+    {
+      "filename": "amenities8.jpg",
+      "title": "Rooftop"
+    }
+  ],
+  "Neighborhood": [
+    {
+      "filename": "neighborhood1.jpg",
+      "title": "Long Island City waterfront"
+    },
+    {
+      "filename": "home1.png",
+      "title": "East River skyline"
+    }
+  ]
+}

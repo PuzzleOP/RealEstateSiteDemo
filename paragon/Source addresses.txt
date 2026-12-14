@@ -1,0 +1,31 @@
+Paragon LIC  /  Published plans
+
+3F    https://cdn.sanity.io/images/iahxy3w1/production/87572bdc3fe38f0d9c2a41861504ec57d3d68feb-5100x3300.png
+10G    https://cdn.sanity.io/images/iahxy3w1/production/8a3a8bfd855aaeb6b12f811e21b062a7dc5914f0-5100x3300.png
+10E    https://cdn.sanity.io/images/iahxy3w1/production/bd586e4ea71f75fd02faaad65c0dc8efee9efaf3-5100x3300.png
+12F    https://cdn.sanity.io/images/iahxy3w1/production/17320735f8d59161a6363c617a2f324af08367d8-5100x3300.png
+16G    https://cdn.sanity.io/images/iahxy3w1/production/958e63e9042605d3aa31fac4b541a760e1ccfa03-5100x3300.png
+
+Gallery  /  Paragon LIC
+
+home1.png    https://cdn.sanity.io/images/iahxy3w1/production/c53b8ee2c2c1e93f2cc2539ebe18c5f4b35bf083-1632x871.png
+home4.jpg    https://cdn.sanity.io/images/iahxy3w1/production/7c0b5a3b13bef926748c52ee841e304ee2354a23-1058x1426.jpg
+home5.png    https://cdn.sanity.io/images/iahxy3w1/production/a37e1ef787f41178c328e8a9d8a6d3a6ac42437f-1529x1084.png
+home6.png    https://cdn.sanity.io/images/iahxy3w1/production/6c1a678314717c68a201aedc6e5b4309674f46b3-838x735.png
+residences1.png    https://cdn.sanity.io/images/iahxy3w1/production/9a91c74c8068e7e696dffdca68c6bdfd0c1d99c9-1133x708.png
+residences2.jpg    https://cdn.sanity.io/images/iahxy3w1/production/540aac1736be9d792eb47bb33d488cd13ab727fa-2560x1623.jpg
+residences3.jpg    https://cdn.sanity.io/images/iahxy3w1/production/ce234cf359205d4b48beb4190f93eb93bbb9534b-2560x1531.jpg
+residences4.jpg    https://cdn.sanity.io/images/iahxy3w1/production/a2b044cc26fea5c8510c46c5ae84b18a2fe11f5d-2560x2211.jpg
+residences5.jpg    https://cdn.sanity.io/images/iahxy3w1/production/1e713bb81bc7ed47f0280a4ac6b160b8a4bee66c-2560x2797.jpg
+amenities2.png    https://cdn.sanity.io/images/iahxy3w1/production/9e1d793f284725cdadda1f7c3e8094200d561f4f-1119x440.png
+amenities3.png    https://cdn.sanity.io/images/iahxy3w1/production/c9c6f50605aa5b22e9483fcccc447f7cff991fa3-1084x761.png
+amenities4.jpg    https://cdn.sanity.io/images/iahxy3w1/production/fac5896d8222a455ba24340153ddabd854808184-2560x1748.jpg
+amenities5.png    https://cdn.sanity.io/images/iahxy3w1/production/b556bb1aee50628ec6f2e41b96554a92c41a82fb-1133x700.png
+amenities6.png    https://cdn.sanity.io/images/iahxy3w1/production/1a912be67500439d99d8bc4c34824c64562f464d-901x732.png
+amenities7.png    https://cdn.sanity.io/images/iahxy3w1/production/13b6429b5bc371a1414815bf4639f95dfd71ebf6-1110x700.png
+amenities8.jpg    https://cdn.sanity.io/images/iahxy3w1/production/13cbf7ca40409e1187fdad539a468d0e27b28cf3-2560x1298.jpg
+amenities9.png    https://cdn.sanity.io/images/iahxy3w1/production/2daf0c06596d8d9ffdeff1941196e0866ee9dfec-1095x713.png
+amenities10.png    https://cdn.sanity.io/images/iahxy3w1/production/e483087df42630690134af579b662390dcfd3699-1004x470.png
+neighborhood1.jpg    https://cdn.sanity.io/images/iahxy3w1/production/e6b673aa15a998622841b31ccaeeeb6ff3ddc458-2000x1551.jpg
+
+For district geometry and licensing see Geography and sources.txt.

@@ -1,0 +1,11 @@
+{
+  "name": "paragon-walkthrough",
+  "private": true,
+  "scripts": {
+    "build": "node rebuild.cjs"
+  },
+  "dependencies": {
+    "three": "0.180.0",
+    "esbuild": "0.25.11"
+  }
+}

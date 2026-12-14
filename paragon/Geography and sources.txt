@@ -1,0 +1,36 @@
+PARAGON LIC    /    GEOGRAPHY AND RENDERING
+
+Select Site to see the north-up map around 45-40 Vernon Boulevard. Turn Street names on or off, drag to pan, or use the wheel to zoom. Waterfront moves the camera west to include the East River shoreline. Recenter returns to the tower. Select the highlighted roof to return to street view.
+
+On the exterior, drag horizontally to orbit the tower and vertically to see the roofs. As you turn, the unit markers on the far side disappear. Use Residences to select any unit. For an interior example, choose 12F, then Plan and the balcony marker 04.
+
+PLACEMENT
+
+The former site origin placed the model too far toward 46th Avenue. The revised model aligns the combined tower and factory with the NYC footprint for BIN 4439038. The modeled tower center is about 40.74743° N, 73.95323° W. The approximate shift in the street grid is 6.95 m west and 24.65 m north. This is a model correction based on the footprint and the project's published diagrams. The NYC dataset gives a combined footprint for the parcel. It does not resolve individual windows, setbacks or the exact tower center.
+
+https://www.openstreetmap.org/#map=18/40.74743/-73.95323
+
+The detailed area uses street and shoreline geometry from OpenStreetMap. The map includes Anable Basin, parks, bike lanes, selected rail infrastructure, piers and the East River. Road widths, lane markings, quay edges and bridge heights are approximations. The dataset includes 384 named street segments and 2,578 tree points. Tree height, planted terraces, parked vehicles and evening lights are staged.
+
+The local building model has 1,126 main footprints and 61 additional building sections. The 1,187 sections use 1,110 city heights, 55 OpenStreetMap heights or level records and 22 inferred heights. More distant structures use 5,725 simplified envelopes from selected NYC roof records, with approximate setbacks and crowns. Coverage thins away from the site. Terrain is flat. This model does not show live traffic or a real-time construction survey.
+
+The five homes look out on the same district geometry. The unit positions, window directions and floor elevations are interpreted from sales plans and project imagery. Views are illustrative and cannot establish a future sightline. The opening and overhead images use ImageGen surface enhancements based on frames of this mapped scene. The live model supplies the street, shore and building coordinates. As the camera moves away from the opening view the projected detail fades and the modeled façades and lighting become more visible.
+
+SOURCES AND REUSE
+
+© OpenStreetMap contributors. Geographic extracts and derived OpenStreetMap databases supplied under the Open Database License 1.0. Source/ground-data.js contains local street and tree records, Source/ground-mesh.js contains the triangulated surfaces, and Source/blocks.js contains footprint, section and attribute records. The geographic data can be used separately from the viewer. Ground mesh vertex pairs are little-endian signed 16-bit values in 0.05 m units. Triangle indices are unsigned 16-bit values. The geographic origin used before tower recentering is (23, −23.7) m at 40.747355, −73.952884. The conversion from east and south distances to local x and z uses x = 0.9694 east + 0.2455 south + 23 and z = −0.2455 east + 0.9694 south − 23.7.
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+https://api.openstreetmap.org/api/0.6/map
+
+City of New York, Office of Technology and Innovation, Building Footprints. Roof height is converted from feet to meters. Distant skyline records are stored in Source/horizon-data.js.
+https://data.cityofnewyork.us/d/5zhs-2jue
+https://github.com/CityOfNewYork/nyc-geo-metadata/blob/main/Metadata/Metadata_BuildingFootprints.md
+
+NYC Department of City Planning, PLUTO. Lot uses and building classes inform façade treatments.
+https://data.cityofnewyork.us/d/64uk-42ks
+
+NYC Parks, 2015 Street Tree Census. Locations reflect the inventory date and may have changed.
+https://data.cityofnewyork.us/d/uvpi-gqnh
+
+Independent architectural visualization. The City of New York and OpenStreetMap contributors do not endorse this presentation.

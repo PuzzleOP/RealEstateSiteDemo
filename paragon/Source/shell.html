@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Paragon LIC · Five residences in Long Island City</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow:hidden;background:#183048;color:white;font-family:Arial,Helvetica,sans-serif;user-select:none}button{font:inherit;color:inherit;cursor:pointer;background:none;border:none;transition:background .25s,transform .25s,opacity .25s}button:focus-visible{outline:3px solid #ffc579;outline-offset:4px}button:hover{background:#ffffff27}button:active{transform:scale(.96)}
+#view,#stage,#veil,#shade,#target,#wash{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#view{cursor:grab}#view:active{cursor:grabbing}#shade,#veil,#target,#wash{pointer-events:none}
+#shade{background:linear-gradient(180deg,#08172685,transparent 22%,transparent 62%,#09121caa 90%,#08131de6);transition:opacity .4s}
+#veil{background:#eae5db;opacity:0}#wash{background:linear-gradient(#e8e2d7,#fffaf3 50%,#e0d7c9);opacity:0}
+header,footer,#tools,#intro,#badge,#guide{position:fixed;z-index:3}header,footer{display:flex;align-items:center;justify-content:space-between;left:3.6%;right:3.6%;pointer-events:none}header{top:4.3%}footer{bottom:4%}header>*,footer>*{pointer-events:auto}
+.logo,.row,nav,.round,.pill,.item,#guide{display:flex;align-items:center}.logo{gap:14px}.logo b{font-family:Georgia,serif;font-weight:400;letter-spacing:.012em;font-size:26px}.logo small{display:block;margin-top:4px;font-size:9px;text-transform:uppercase;letter-spacing:.25em}
+svg{flex-shrink:0;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.5}
+.row{gap:9px}.round{justify-content:center;border-radius:50%;width:42px;height:42px;background:#13252e55;border:1px solid #ffffff64;backdrop-filter:blur(14px)}
+#guide{left:50%;top:5.5%;transform:translateX(-50%);gap:10px;color:#fff;font-size:12px;letter-spacing:.025em;text-shadow:0 1px 6px #192635}
+#intro{left:3.6%;bottom:15.8%;pointer-events:none;text-shadow:0 2px 14px #10213166}
+#eyebrow{font-size:10px;letter-spacing:.22em;text-transform:uppercase;font-weight:600;display:flex;align-items:center;gap:12px}
+#eyebrow:before{content:'';width:29px;height:1px;background:currentColor}
+h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(40px,4.65vw,88px);margin:11px 0 10px;letter-spacing:-.05em;line-height:1.02}
+#stats{font-size:14px;letter-spacing:.035em;line-height:1.6}
+#tools{right:3.6%;top:48%;display:grid;gap:9px}
+nav{background:#10212ccb;backdrop-filter:blur(16px);padding:5px;border-radius:32px;border:1px solid #ffffff3d;gap:3px}
+.item{border-radius:24px;padding:0 21px;height:40px;gap:9px;font-size:13px}.item.on{color:#1a2b32;background:#fff9ed}
+.pill{height:52px;background:#ffe3aa;color:#18272e;border-radius:28px;padding:0 9px 0 24px;gap:26px;font-size:14px;font-weight:600;box-shadow:0 5px 28px #182b3320}.pill i{display:grid;place-items:center;width:36px;height:36px;background:#192c36;color:white;border-radius:50%}.pill:hover{background:white}
+#badge{display:flex;align-items:center;gap:10px;white-space:nowrap;transform:translate(-50%,-50%);border-radius:30px;padding:7px 14px 7px 8px;background:#102430ed;box-shadow:0 3px 16px #0b22392e;font-size:13px;border:1px solid #fff6}
+#badge span{display:grid;place-items:center;background:#ffda92;color:#202b32;border-radius:30px;width:30px;height:30px}
+#badge:hover{background:#233e4e}
+#patch{cursor:pointer;pointer-events:auto;stroke:#ffe6ac;stroke-width:1.9;fill:#ffbf5559;filter:drop-shadow(0 0 5px #ffb044);transition:fill .25s}#patch:hover{fill:#ffd475a6}
+#roomnav{display:none}body.room #roomnav{display:flex}
+#loading{position:fixed;inset:0;display:grid;place-content:center;background:#132635;z-index:10;text-align:center;transition:opacity .55s;line-height:2}#loading b{font:36px Georgia}#loading small{margin:12px;letter-spacing:.18em;text-transform:uppercase;font-size:10px}
+body.paper{color:#162e39}body.paper #guide{color:inherit;text-shadow:none}body.paper #intro{text-shadow:0 1px 9px white}body.paper .round{background:#fff9;border-color:#13263540}body.paper .round:hover{background:white}nav{color:white}
+dialog{color:#182931;background:#fcf8ef;border:0;max-width:min(90%,440px);border-radius:14px;padding:30px;line-height:1.6;font-size:14px}dialog h2{font:32px Georgia;margin:0}dialog a{color:#42483c}dialog::backdrop{background:#0c1928a6;backdrop-filter:blur(6px)}
+#caption{font-size:10px;letter-spacing:.08em;opacity:.8}
+@media(max-width:850px){#caption,#guide{display:none}.item{padding:0 13px}.logo b{font-size:22px}.logo small{font-size:8px}.round{width:38px;height:38px}#intro{bottom:15%}#stats{font-size:12px}}
+@media(max-width:650px){header,footer{left:5%;right:5%}header{top:4%}.logo{gap:9px}#intro{bottom:18%;left:5%}h1{font-size:36px}footer{bottom:max(3%,env(safe-area-inset-bottom));flex-direction:column-reverse;align-items:stretch;gap:10px}nav{justify-content:space-between;padding:4px}.item{font-size:12px;height:33px;padding:0 9px;justify-content:center;flex-grow:1}.item svg{display:none}.pill{justify-content:space-between;height:43px;padding:0 5px 0 18px}.pill i{height:33px;width:33px}#tools{right:5%;top:auto;bottom:18%;gap:6px}#tools button{width:31px;height:31px}#roomnav{position:absolute;bottom:17px;right:50%;transform:translateX(50%)}body.room #tools{display:none}body.room #intro{bottom:23%}#badge{font-size:11px}#badge span{width:23px;height:23px}#stats{max-width:80vw}#eyebrow{font-size:9px}}
+@media(max-height:570px){#guide,#stats,#eyebrow,#caption{display:none}#intro{bottom:22%}h1{font-size:26px}#tools{top:28%}.round{height:34px;width:34px}.item{height:30px;padding:0 12px}.pill{height:40px}}
+.pin{position:fixed;z-index:2;transform:translate(-50%,-50%);width:32px;height:32px;background:#122936ed;color:white;border:1px solid white;border-radius:50%;box-shadow:0 2px 9px #1b2a3544;display:grid;place-content:center;font-size:12px}.pin:hover,.pin:focus-visible{background:#c88636}.pin:hover:after,.pin:focus-visible:after{content:attr(aria-label);position:absolute;top:-32px;left:50%;transform:translateX(-50%);padding:6px 12px;border-radius:20px;background:#122936;color:white;white-space:nowrap}#pins[hidden]{display:none} @media(max-width:650px){.pin{width:28px;height:28px;font-size:11px}body.room #roomnav{bottom:110px;right:0;transform:none}body.room #intro{bottom:19%}body.room h1{font-size:30px}} 
+<!--STYLES--></style></head>
+<body><main id="stage"><div id="coating"></div><canvas id="view" aria-label="Explore five Paragon LIC residences in 3D"></canvas><div id="plates"><!--PLATES--></div><div id="shade"></div>
+<svg id="target"></svg>
+<div id="pins" hidden></div><header><div class="logo"><svg width="33" height="42" viewBox="0 0 33 42"><path stroke-width="1.45" d="M2 40V8L17 2l14 6v32M7 40V10l10-4 9 4v30M12 40V12l5-2 4 2v28M17 2v38"/></svg><div><b>PARAGON LIC</b><small>SERHANT. &nbsp; / &nbsp; Concept</small></div></div>
+<div class="row"><button class="round" id="choose">Homes ⌄</button><button class="round" id="location">Site</button><button class="round" id="switch">View 3D</button><button id="info" class="round" aria-label="About this concept" title="About"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.3"/></svg></button><button id="full" class="round" aria-label="Toggle fullscreen" title="Fullscreen"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button></div></header>
+<div id="guide"><svg width="15" height="22" viewBox="0 0 15 22"><rect x="1" y="1" width="13" height="20" rx="6.5"/><path d="M7.5 6v4"/></svg><span id="hint">Scroll to explore</span></div>
+<section id="intro" aria-live="polite"><div id="eyebrow"></div><h1></h1><div id="stats"></div><div id="little"></div></section>
+<div id="tools"><button class="round" id="plus" aria-label="Zoom in">＋</button><button class="round" id="minus" aria-label="Zoom out">−</button><button class="round" id="reset" aria-label="Reset camera" title="Reset camera"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg></button></div>
+<footer><nav><button class="item" id="ext"><svg width="16" height="17" viewBox="0 0 24 24"><path d="M3 21h18M5 21V5l10-3v19M15 9h5v12M9 8h2M9 12h2M9 16h2"/></svg>Building</button><button class="item" id="apt"><svg width="17" height="18" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5v10l-10 5-10-5ZM2 7l10 5 10-5M12 12v10"/></svg>Model</button><button class="item" id="plan"><svg width="17" height="17" viewBox="0 0 24 24"><path d="M3 3h18v18H3ZM11 3v10H3m8 4v4m5-10h5"/></svg>Plan</button><button class="item" id="tour">Inside</button></nav>
+<div id="caption">Architectural concept</div><div class="row" id="roomnav"><button id="prev" class="round" aria-label="Previous view">←</button><button id="next" class="round" aria-label="Next view">→</button></div>
+<button class="pill" id="action"><span></span><i><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></i></button></footer>
+<div id="veil" style="z-index:5"></div></main>
+<!--DIALOGS--><div id="loading"><b>Paragon LIC</b><small id="status">Preparing the residences</small></div><script id="photoData" type="application/json"><!--GALLERY--></script><script>window.addEventListener("error",()=>{let el=document.getElementById("status");if(el)el.innerText="Please open in Chrome or Edge with WebGL 2 enabled"})</script><script><!--CODE--></script><!-- The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+ --></body></html>

@@ -3,17 +3,20 @@
 
 .st-stage { position: absolute; inset: 0; background: #071f2d; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .st-stage.is-turning { cursor: grabbing; }
-.st-shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.22s ease; pointer-events: none; }
+/* The small pictures are drawn on the canvas while the towers turn; a full-size one fades in
+   over it where they come to rest, and one time of day fades into another. */
+.st-spin, .st-shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.st-shot { opacity: 0; transition: opacity var(--fade, 0.3s) ease; }
 .st-shot.is-on { opacity: 1; }
 
 /* The apartments on the picture: unseen until pointed at, coloured once a choice is made. */
-.st-flats { position: absolute; inset: 0; width: 100%; height: 100%; }
+.st-flats { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 0.3s ease; }
 .st-flats path { fill: var(--c); fill-opacity: 0; stroke: #fff; stroke-opacity: 0; stroke-width: 1.5; vector-effect: non-scaling-stroke; cursor: pointer; transition: fill-opacity 0.12s ease; }
 .st[data-asked] .st-flats path { fill-opacity: 0.6; }
 .st[data-asked] .st-flats path.is-held { fill-opacity: 0.34; }
 .st-flats path:hover, .st-flats path.is-on, .st[data-asked] .st-flats path:hover, .st[data-asked] .st-flats path.is-on { fill-opacity: 0.86; stroke-opacity: 1; }
-.st-stage.is-turning .st-flats { pointer-events: none; }
-.st-stage.is-turning .st-shot { transition: none; }
+.st-stage.is-turning .st-flats { opacity: 0; pointer-events: none; transition-duration: 0.12s; }
+.st-stage.is-turning .st-shot { opacity: 0; transition: none; }
 
 .st-tip { position: absolute; z-index: 8; display: grid; max-width: 16rem; padding: 0.45rem 0.75rem 0.55rem; border-radius: var(--round); background: rgba(7, 31, 45, 0.95); color: var(--chalk); font-size: 0.8rem; line-height: 1.4; pointer-events: none; }
 .st-tip[hidden] { display: none; }
@@ -35,6 +38,12 @@
   .st-foot { bottom: 4.6rem; padding: 0 0.6rem; }
   .st-hint { border-radius: var(--round); font-size: 0.78rem; }
 }
+/* On a phone the side and the time of day share a row, so the bar leaves more of the picture. */
+@media (max-width: 640px) {
+  .stills .dk-stepped { flex-basis: 40%; min-width: 0; }
+  .stills .dk-stepped .dk-pick { min-width: 0; }
+  .stills .dk-step { width: 1.7rem; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .st-shot, .st-flats path { transition: none; }
+  .st-shot, .st-flats, .st-flats path { transition: none; }
 }

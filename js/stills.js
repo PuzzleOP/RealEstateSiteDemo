@@ -1,7 +1,8 @@
 // Cevahir Sky City as rendered pictures (stills.html).
 //
 // The pictures are made ahead of time (tools/render-skycity.py, in Blender) from a ring of
-// places round the four towers, close enough together that dragging turns them like a model. This page knows where each was taken from, so it can lay the
+// places round the four towers, close enough together that dragging turns them like a model,
+// and once for each time of day. This page knows where each was taken from, so it can lay the
 // apartments over the picture: the same sample apartments as the 3D finder, worked out from
 // the same outlines, each drawn where its stretch of facade falls in the picture and only
 // where no tower stands in front of it.
@@ -128,10 +129,13 @@ const FLOORS = [['all', 'Any floor'], ['3-12', 'Floors 3 to 12'], ['13-22', 'Flo
 const COMPASS = ['north', 'north-north-east', 'north-east', 'east-north-east', 'east', 'east-south-east', 'south-east', 'south-south-east',
   'south', 'south-south-west', 'south-west', 'west-south-west', 'west', 'west-north-west', 'north-west', 'north-north-west'];
 const N = shots.views.length;
+const EVERY = N / shots.views.filter((v) => v.full).length; // the towers come to rest on every so many pictures
+const TIMES = [['day', 'Day'], ['sunset', 'Sunset'], ['night', 'Night']].filter(([id]) => shots.times.includes(id));
+const wrap = (i) => ((Math.round(i) % N) + N) % N;
 const pointOf = (view) => Math.round(view.bearing / 22.5) % 16; // the nearest of the sixteen compass points
 const sideOf = (view) => COMPASS[pointOf(view)];
 // It opens from the south-west, where the afternoon sun is behind the camera.
-const state = { view: Math.round((225 / 360) * N) % N, tower: 'all', beds: 'any', floors: 'all', status: 'any', unit: null };
+const state = { view: wrap(Math.round(((225 / 360) * N) / EVERY) * EVERY), time: TIMES[0][0], tower: 'all', beds: 'any', floors: 'all', status: 'any', unit: null };
 const asked = () => state.tower !== 'all' || state.beds !== 'any' || state.floors !== 'all' || state.status !== 'any';
 
 function matches(u) {
@@ -146,49 +150,175 @@ function matches(u) {
 }
 
 // ---- The picture --------------------------------------------------------------------------
-// Each picture comes in two sizes. While the towers are being turned the half-size ones are
-// shown, all of them fetched ahead in the background; the full one follows where it comes to rest.
+// Two kinds of picture. Small ones, one for every place on the ring: they are drawn on a canvas
+// while the towers turn, so the turning is as smooth as the screen. Full-size ones, for the
+// places the towers come to rest: one fades in over the canvas once they are still.
 const modest = Math.max(innerWidth, (innerHeight * W) / H) * devicePixelRatio <= 1300;
-const fileOf = (view, light) => `assets/stills/skycity/${view.file}${light || modest ? '-s' : ''}.webp`;
+const fileOf = (time, i, small) => `assets/stills/skycity/${time}/${shots.views[i].file}${small || modest ? '-s' : ''}.webp`;
+const stage = $('stage');
+const canvas = $('spin');
+[canvas.width, canvas.height] = shots.small;
+const paper = canvas.getContext('2d');
 const frames = [$('shot-a'), $('shot-b')];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let front = 0;
 let wanted = 0;
-let warmed = false;
 
-function turnTo(index, light = false) {
-  state.view = ((index % N) + N) % N;
-  const view = shots.views[state.view];
-  const file = fileOf(view, light);
-  const ticket = ++wanted;
+// The small pictures: fetched once each and kept as they came; the ones round where the towers
+// are turned to are kept ready to draw, and let go of as the towers move on.
+const KEEP = (navigator.deviceMemory || 8) <= 4 ? 16 : 32;
+const fetched = new Map();
+const ready = new Map();
+const coming = new Map();
+const away = (i, from) => Math.min((i - wrap(from) + N) % N, (wrap(from) - i + N) % N);
+
+function fetchSmall(time, i) {
+  const key = `${time}/${i}`;
+  if (!fetched.has(key)) {
+    fetched.set(key, fetch(fileOf(time, i, true)).then((r) => (r.ok ? r.blob() : Promise.reject(new Error(`${r.status}`)))).catch((err) => {
+      fetched.delete(key); // so it is tried again when next it is needed
+      throw err;
+    }));
+  }
+  return fetched.get(key);
+}
+
+function want(time, i) {
+  const key = `${time}/${i}`;
+  if (ready.has(key)) return Promise.resolve();
+  if (!coming.has(key)) {
+    coming.set(key, fetchSmall(time, i).then((blob) => createImageBitmap(blob)).then((picture) => {
+      ready.set(key, picture);
+      while (ready.size > KEEP) { // lets go of another hour's first, then of the furthest round
+        let worst = null;
+        let far = -1;
+        for (const k of ready.keys()) {
+          const [t, n] = k.split('/');
+          const d = t !== state.time ? N : away(Number(n), at);
+          if (k !== key && d > far) [worst, far] = [k, d];
+        }
+        ready.get(worst).close();
+        ready.delete(worst);
+      }
+    }).catch(() => {}).finally(() => coming.delete(key)));
+  }
+  return coming.get(key);
+}
+
+/** Fetches every small picture of this time of day, the nearest sides first, four at a time. */
+const warmed = new Set();
+function warm(time) {
+  if (warmed.has(time)) return;
+  warmed.add(time);
+  const order = shots.views.map((_, i) => i).sort((a, b) => away(a, state.view) - away(b, state.view));
+  const next = () => {
+    if (order.length && time === state.time) fetchSmall(time, order.shift()).catch(() => {}).then(next);
+    else if (order.length) warmed.delete(time); // the hour was changed: the rest when it is asked for again
+  };
+  for (let k = 0; k < 4; k++) next();
+}
+
+// Where the towers are turned to, counted in pictures; it need not be a whole one. While a
+// hand is on them it follows the hand. Let go, they run on to `goal`, a place they can rest.
+let at = state.view;
+let goal = null;
+let moving = false;
+let drawn = '';
+let heading = 1;
+
+function paint() {
+  const i = wrap(at);
+  const key = `${state.time}/${i}`;
+  const picture = ready.get(key);
+  if (picture && drawn !== key) {
+    paper.drawImage(picture, 0, 0, canvas.width, canvas.height);
+    drawn = key;
+    $('loading').hidden = true; // the small picture is enough to begin with
+    warm(state.time);
+  }
+  if (moving && drawn.startsWith(`${state.time}/`) && !stage.classList.contains('is-turning')) {
+    stage.classList.add('is-turning'); // only once the canvas has the towers on it
+    for (const f of frames) f.classList.remove('is-on');
+  }
+  for (let k = 0; k <= 6; k++) want(state.time, wrap(i + heading * k)).then(k ? undefined : () => { if (ready.has(key) && drawn !== key && wrap(at) === i && state.time === key.split('/')[0]) paint(); });
+  want(state.time, wrap(i - heading));
+}
+
+let ticking = false;
+let before = 0;
+function tick(now) {
+  const dt = Math.min(0.05, (now - before) / 1000);
+  before = now;
+  if (!drag && goal != null) {
+    at += (goal - at) * (1 - Math.exp(-dt * 4.5));
+    if (Math.abs(goal - at) < 0.5) at = goal;
+  }
+  paint();
+  if (drag || (goal != null && at !== goal)) return requestAnimationFrame(tick);
+  ticking = false;
+  goal = null;
+  settle();
+}
+
+function move() {
+  moving = true;
+  tip.hidden = true;
+  if (ticking) return;
+  ticking = true;
+  before = performance.now();
+  requestAnimationFrame(tick);
+}
+
+/** Runs the towers on to a place they can rest. `to` counts on from where they are, past a full turn if need be. */
+function glide(to) {
+  goal = Math.round(to / EVERY) * EVERY;
+  heading = Math.sign(goal - at) || heading;
+  if (calm) at = goal;
+  move();
+}
+
+/** Turns the towers to one of the pictures, the short way round. */
+function turnTo(index) {
+  const from = goal ?? at;
+  glide(from + ((((index - from) % N) + N + N / 2) % N) - N / 2);
+}
+
+/** The towers have come to rest: the full-size picture, and the apartments on it. */
+function settle() {
+  moving = false;
+  at = state.view = wrap(at);
+  stage.classList.remove('is-turning');
   draw();
-  if (frames[front].dataset.file === file) return drawFlats();
+  drawFlats();
+  rest(0.3);
+}
+
+function rest(fade) {
+  const file = fileOf(state.time, state.view);
+  const ticket = ++wanted;
+  stage.style.setProperty('--fade', `${calm ? 0 : fade}s`);
+  if (frames[front].dataset.file === file) return frames[front].classList.add('is-on');
   const next = frames[1 - front];
   next.src = file;
   next.decode().catch(() => {}).then(() => {
-    if (ticket !== wanted) return; // a later turn has overtaken this one
+    if (ticket !== wanted || moving) return; // a later turn has overtaken this one
     next.dataset.file = file;
-    next.alt = `The towers seen from the ${sideOf(view)}`;
+    next.alt = `The towers seen from the ${sideOf(shots.views[state.view])}, ${TIMES.find(([id]) => id === state.time)[1].toLowerCase()}`;
     next.classList.add('is-on');
     frames[front].classList.remove('is-on');
     front = 1 - front;
     $('loading').hidden = true;
-    drawFlats();
-    if (!warmed) warm();
+    warm(state.time);
   });
 }
 
-/** Fetches every half-size picture, the nearest sides first, one at a time. */
-function warm() {
-  warmed = true;
-  const away = (i) => Math.min((i - state.view + N) % N, (state.view - i + N) % N);
-  const order = shots.views.map((_, i) => i).sort((a, b) => away(a) - away(b));
-  const next = () => {
-    if (!order.length) return;
-    const image = new Image();
-    image.onload = image.onerror = next;
-    image.src = fileOf(shots.views[order.shift()], true);
-  };
-  next();
+/** Another time of day, seen from the same side: the one picture fades into the other. */
+function light(time) {
+  state.time = time;
+  draw();
+  if (moving) return paint();
+  rest(1.1);
+  want(time, state.view).then(() => { if (!moving) paint(); });
 }
 
 function drawFlats() {
@@ -226,6 +356,7 @@ function draw() {
   };
   drawDock($('dock'), [
     { pick: 'Seen from the', key: 'view', step: true, value: String(pointOf(shots.views[state.view])), options: COMPASS.map((name, i) => [String(i), name.replace(/^./, (c) => c.toUpperCase())]), onPick: (v) => turnTo(Math.round((Number(v) * N) / 16)) },
+    TIMES.length > 1 && { pick: 'Time of day', key: 'time', step: true, value: state.time, options: TIMES, onPick: light },
     { pick: 'Tower', key: 'tower', value: state.tower, options: [['all', 'All four'], ...towers.map((t) => [t.name, `Tower ${t.name}`])], onPick: choose('tower') },
     { pick: 'Bedrooms', key: 'beds', value: state.beds, options: [['any', 'Any'], ...TYPES.map((t) => [String(t.beds), t.label])], onPick: choose('beds') },
     { pick: 'Floor', key: 'floors', value: state.floors, options: FLOORS, onPick: choose('floors') },
@@ -274,12 +405,11 @@ function select(u) {
 }
 
 // ---- Pointing, clicking, turning ----------------------------------------------------------
-const stage = $('stage');
 const tip = $('tip');
 let drag = null;
 
 function point(ev) {
-  const u = !drag?.moved && ev.target instanceof SVGPathElement ? byId.get(ev.target.dataset.id) : null;
+  const u = !moving && ev.target instanceof SVGPathElement ? byId.get(ev.target.dataset.id) : null;
   tip.hidden = !u || ev.pointerType === 'touch';
   if (tip.hidden) return;
   tip.replaceChildren(h('strong', { text: u.id }), h('span', { text: `${u.type.label}, ${u.total} m², floor ${u.floor}` }), h('span', { text: STATUS[u.status] }));
@@ -288,29 +418,40 @@ function point(ev) {
   tip.style.top = `${Math.max(8, ev.clientY - box.top - tip.offsetHeight - 12)}px`;
 }
 
+const perPicture = () => Math.max(4, innerWidth / (N * 0.7)); // a drag across the screen is most of the way round
+
 stage.addEventListener('pointerdown', (ev) => {
   if (ev.button) return;
-  drag = { x: ev.clientX, from: state.view, moved: false, target: ev.target };
+  drag = { x: ev.clientX, from: at, moved: false, target: ev.target, trail: [[ev.timeStamp, ev.clientX]] };
   stage.setPointerCapture(ev.pointerId);
 });
 stage.addEventListener('pointermove', (ev) => {
   if (!drag) return point(ev);
   const dx = ev.clientX - drag.x;
-  if (Math.abs(dx) > 8) drag.moved = true;
+  if (Math.abs(dx) > 8 && !drag.moved) {
+    drag.moved = true;
+    goal = null;
+    move();
+  }
   if (!drag.moved) return;
-  tip.hidden = true;
-  stage.classList.add('is-turning');
-  const to = drag.from + Math.round(dx / Math.max(10, innerWidth / (N * 0.7))); // the towers follow the hand
-  if ((((to - state.view) % N) + N) % N) turnTo(to, true);
+  drag.trail.push([ev.timeStamp, ev.clientX]);
+  while (drag.trail.length > 2 && ev.timeStamp - drag.trail[0][0] > 90) drag.trail.shift();
+  const to = drag.from + dx / perPicture(); // the towers follow the hand
+  heading = Math.sign(to - at) || heading;
+  at = to;
 });
 const drop = (ev) => {
   if (!drag) return;
-  const { moved, target } = drag;
+  const { moved, target, trail } = drag;
   drag = null;
-  stage.classList.remove('is-turning');
-  if (moved) turnTo(state.view); // at rest: the full-size picture
+  if (moved) { // they run on as fast as the hand was going, slowing to the nearest place to rest
+    const [t0, x0] = trail[0];
+    const [t1, x1] = trail[trail.length - 1];
+    const speed = ev.type === 'pointerup' && !calm && t1 - t0 > 8 && ev.timeStamp - t1 < 60 ? ((x1 - x0) / (t1 - t0)) * 1000 / perPicture() : 0;
+    glide(at + Math.max(-N * 0.75, Math.min(N * 0.75, speed / 4.5)));
+  }
   if (moved || ev.type === 'pointercancel') return;
-  select(target instanceof SVGPathElement ? byId.get(target.dataset.id) : null);
+  if (!moving) select(target instanceof SVGPathElement ? byId.get(target.dataset.id) : null);
 };
 stage.addEventListener('pointerup', drop);
 stage.addEventListener('pointercancel', drop);
@@ -318,10 +459,13 @@ stage.addEventListener('pointerleave', () => { tip.hidden = true; });
 
 document.addEventListener('keydown', (ev) => {
   if (ev.target instanceof HTMLSelectElement || ev.target instanceof HTMLInputElement || document.querySelector('dialog[open]')) return;
-  if (ev.key === 'ArrowLeft') turnTo(state.view - 1);
-  else if (ev.key === 'ArrowRight') turnTo(state.view + 1);
+  if (ev.key === 'ArrowLeft') glide((goal ?? at) - EVERY);
+  else if (ev.key === 'ArrowRight') glide((goal ?? at) + EVERY);
   else if (ev.key === 'Escape' && state.unit) select(null);
 });
 
-turnTo(state.view);
+draw();
+drawFlats();
+rest(0.3);
+want(state.time, state.view).then(paint);
 if (byId.has(location.hash.slice(1))) select(byId.get(location.hash.slice(1)));

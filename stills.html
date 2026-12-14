@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cevahir Sky City, Skopje: rendered views (concept)</title>
-  <meta name="description" content="The four towers as rendered pictures you can turn all the way round, with every apartment marked on them: point at one to see its size, click it to walk inside.">
+  <meta name="description" content="The four towers as rendered pictures you can turn all the way round, by day, at sunset and at night, with every apartment marked on them: point at one to see its size, click it to walk inside.">
   <meta name="theme-color" content="#071f2d">
   <link rel="preload" href="vendor/fonts/montserrat-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
@@ -23,6 +23,7 @@
 <body class="showroom finder stills">
   <main class="sr st" id="st">
     <div class="st-stage" id="stage">
+      <canvas class="st-spin" id="spin" aria-hidden="true"></canvas>
       <img class="st-shot" id="shot-a" alt="" draggable="false">
       <img class="st-shot" id="shot-b" alt="" draggable="false">
       <svg class="st-flats" id="flats" role="img" aria-label="The apartments, marked on the picture of the towers"></svg>
@@ -42,10 +43,10 @@
 
     <div class="st-foot">
       <p class="st-hint" id="hint" aria-live="polite"></p>
-      <div class="dk" id="dock" role="group" aria-label="The side the towers are seen from, and which apartments are marked"></div>
+      <div class="dk" id="dock" role="group" aria-label="The side the towers are seen from, the time of day, and which apartments are marked"></div>
     </div>
 
-    <p class="sr-credit">Independent concept, not made by or for the developer. The pictures were rendered for this demonstration: outlines, heights and streets © OpenStreetMap contributors; facades, trees, cars and the land beyond the map are drawn. Apartments, sizes and availability are samples.</p>
+    <p class="sr-credit">Independent concept, not made by or for the developer. The pictures were rendered for this demonstration: outlines, heights and streets © OpenStreetMap contributors; facades, trees, cars, lights and the land beyond the map are drawn. Apartments, sizes and availability are samples.</p>
     <div class="sr-loading" id="loading">Fetching the first picture</div>
   </main>
   <script type="module" src="js/stills.js"></script>

@@ -49,7 +49,7 @@ view of the flat on floor 4), `property.html?p=cabin#stove` (a viewpoint of a li
 For production, run `npm run build` with Node 18 or later in a clean checkout and serve
 only `dist/`. The build splits the embedded tree textures so the browser only downloads
 the species in use. The source files still work with `npm start`. The 3D models, textures,
-360° photographs and rendered pictures come to about 350 MB. For the Tokyo example the host
+360° photographs and rendered pictures come to about 420 MB. For the Tokyo example the host
 must serve two kinds of file that some hosts do not know: `.wasm`
 (`vendor/three/addons/libs/draco/gltf/draco_decoder.wasm`, as `application/wasm`) and `.b3dm`
 (the city tiles in `assets/tokyo/`, as `application/octet-stream`).
@@ -135,13 +135,19 @@ way with the window's direction in the middle, and add the set to `OUTSIDE` in
 
 ## Rendered pictures
 
-`stills.html` shows the four towers of Cevahir Sky City as 48 pictures rendered ahead of
-time in Blender (Cycles), one every 7.5 degrees round them: sun, sky, reflections in the glass
-and shadows that a browser cannot work out while you watch. Drag the picture and the towers
-turn like a model, all the way round; the dropdown and the arrow keys go side by side. The
-page lays the apartments over each picture: point at one for its size, click it for its
-sheet, and "Walk inside" opens the same flat as a walk-through. The dropdowns mark the
-apartments that match (tower, bedrooms, floor, availability).
+`stills.html` shows the four towers of Cevahir Sky City as pictures rendered ahead of time in
+Blender (Cycles): sun, sky, reflections in the glass and shadows that a browser cannot work out
+while you watch. There are 96 places on a ring round the towers, one every 3.75 degrees, and
+each is rendered three times: by day, at sunset, and at night with the windows and street
+lamps lit. Drag the picture and the towers turn like a model, all the way round, and run on a
+little when you let go; the dropdown and the arrow keys go side by side. "Time of day" fades
+the same view into another hour. The page lays the apartments over each picture: point at one
+for its size, click it for its sheet, and "Walk inside" opens the same flat as a walk-through.
+The dropdowns mark the apartments that match (tower, bedrooms, floor, availability).
+
+While the towers turn, half-size pictures are drawn on a canvas, every one of the 96; the
+apartments' outlines are put away until they stop. They come to rest on every second place,
+where a full-size picture (2400 by 1500) fades in.
 
 The pictures hold no information about the apartments. `data/stills-skycity.json` records
 where each was taken from and with what lens, and `js/stills.js` works out from the same
@@ -150,12 +156,14 @@ leaving out what another tower hides. So the apartments in the pictures, in the 
 the walk-throughs are the same ones, and a real unit list would change all three at once.
 
 To make the pictures again: `python tools/render-skycity.py` (needs Blender 4.2 or later and
-Pillow; about half an hour for the 48 pictures on one recent graphics card, longer if
-something else is using it). It runs
+Pillow; about an hour for the three times of day on one recent graphics card, longer if
+something else is using it; `--times day` makes one of them). It runs
 `tools/skycity-scene.py` inside Blender, which builds everything from `data/skycity.json`.
 Real in the pictures, as in that file: where each building stands, its outline and height,
-the streets and parks (OpenStreetMap). Drawn for the picture: facades, roofs, trees, cars,
-drives, and all the land beyond the mapped area, the mountains included. The pictures are not
+the streets and parks (OpenStreetMap). Drawn for the picture: facades (photographs of
+building fronts from `assets/textures`, fitted bay by bay and tinted), balconies, roofs and
+what stands on them, the surfaces of streets, pavements and lawns, crossings, trees, cars,
+vans and buses, street lamps, lit windows, drives, and all the land beyond the mapped area, the mountains included. The pictures are not
 photographs and not the developer's own renders, and the page says so.
 
 ## The apartment finders
@@ -246,7 +254,7 @@ documentation and have not been run with a key yet. Never commit a key to this r
 | `js/skycity.js`, `js/skyflat.js` | Its sites, towers and apartments; one apartment as a walk-through |
 | `js/streets.js` | Road surfaces, traffic, parked cars, lamp posts and trees along mapped streets |
 | `stills.html`, `css/stills.css`, `js/stills.js` | The towers as rendered pictures with the apartments marked on them |
-| `assets/stills/skycity/`, `data/stills-skycity.json` | The 48 pictures (WebP, full and half size) and where each was taken from |
+| `assets/stills/skycity/`, `data/stills-skycity.json` | The pictures, a folder for each time of day (WebP: 48 full size, 96 half size), and where each was taken from |
 | `js/dock.js` | The bar of dropdowns and buttons at the foot of every walk-through and of the pictures |
 | `assets/brand/` | The QWERTY logo, from qwerty.com.mk: white letters for dark headers, ink letters for light ones |
 | `js/flatplan.js` | The plan of a sample apartment in the towers: on its card, and large in a pop-up with the size of every room |

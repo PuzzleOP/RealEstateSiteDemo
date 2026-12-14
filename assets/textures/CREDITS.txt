@@ -28,3 +28,4 @@ facade_c: "Facade020A" with the lit windows of "Facade020B", ambientCG, CC0, htt
 facade_d: "Facade022A" with the lit windows of "Facade022C", ambientCG, CC0, https://ambientcg.com/view?id=Facade022A
 facade_e: "Facade024A" with the lit windows of "Facade024C", ambientCG, CC0, https://ambientcg.com/view?id=Facade024A
 facade_f: "Facade025A" with the lit windows of "Facade025C", ambientCG, CC0, https://ambientcg.com/view?id=Facade025A
+rooftile: "clay_roof_tiles_02", Poly Haven, CC0, https://polyhaven.com/a/clay_roof_tiles_02 (used by the rendered pictures, tools/skycity-scene.py)

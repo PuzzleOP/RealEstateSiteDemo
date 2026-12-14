@@ -47,6 +47,14 @@ the floor or with the arrow keys, the time-of-day bar, sample 360° photographs 
 windows, a guided tour that visits every room by itself, and "Details and plan" with the facts,
 a floor plan and a still of every room.
 
+Every property comes in three designs, chosen under "Design" while you stand in it: the same
+rooms with other floors, walls, cabinets, bed linen and sofa. `property.html?p=cabin&d=whitewash`
+opens one directly. `js/designs.js` explains how a design is written: `finishes` changes a
+material (another colour, or the look of another material), and `things` changes the options of
+a piece that has a `key` in the plan (another model, another colour of the same sofa). The hotel
+room and the apartment have the same control; there the first design follows the real
+room and the other two are illustrative studies, not offers by the hotel or the developer.
+
 A listing is one plain description in `js/properties.js`: its size, rooms, walls with their
 doors and windows, furniture by position in metres, viewpoints and facts. `js/plan.js` builds
 the 3D model from it and the drawn floor plan comes from the same data, so the two cannot
@@ -127,6 +135,7 @@ documentation and have not been run with a key yet. Never commit a key to this r
 | `property.html`, `css/property.css`, `js/property.js` | The page of a demonstration listing |
 | `js/properties.js` | The three demonstration listings and their photo sets, as data |
 | `js/plan.js` | Builds a walkable interior and its roof from such a description |
+| `js/designs.js` | One interior in several designs: switches finishes and pieces of furniture in place |
 | `js/fittings.js` | Shared finishes and built fittings: bed, kitchen, table, wardrobe, vanity with a real mirror, shower, bath, stairs, railing, lamps |
 | `hotel.html`, `css/styles.css` | The hotel page and the shared base styles |
 | `js/main.js` | Hotel page: scroll-driven intro, floor and room picker, room tour overlay |

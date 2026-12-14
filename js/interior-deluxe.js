@@ -6,6 +6,7 @@ import { DIM, LEVELS } from './data.js';
 import { rng, tex, make, slab, rod, pleated, mirror as looking, NOISE, standard as M, photo as P } from './kit.js';
 import { place } from './models.js';
 import { finishes, FITTINGS } from './fittings.js';
+import { designer } from './designs.js';
 
 const W = 4.0; // room width (one facade bay)
 const D = 7.75; // depth, door wall (z = 0) to window wall
@@ -179,6 +180,27 @@ function fireMaterial() {
 }
 
 /** Builds the room. The viewer walks it, lights it and puts the city outside its window. */
+// The room in three designs (js/designs.js). The first is the room as the hotel shows it.
+const DESIGNS = [
+  { id: 'walnut', label: 'Walnut and mustard', about: 'The room as the hotel shows it: walnut panelling, warm plaster and a mustard armchair.' },
+  {
+    id: 'oak', label: 'Pale oak', about: 'Pale oak panelling, lighter walls, sage curtains and a teal armchair.',
+    finishes: {
+      walnut: { like: 'paleOak' }, walnutWide: { like: 'paleOakWide' }, wall: { color: 0xe9e5dc }, floor: { color: 0xe6e0d6 },
+      drape: { color: 0x8c9a8e }, taupe: { color: 0x7f8f88 }, rug: { color: 0xeef0ea }, panel: { color: 0xc9cfc6 },
+    },
+    things: { armchair: { variant: 'Peacock Velvet' }, bed: { cover: ['#f4f1ea', '#b9c7bb'] } },
+  },
+  {
+    id: 'graphite', label: 'Graphite', about: 'Dark-stained panelling, grey walls, charcoal curtains and crisp white linen.',
+    finishes: {
+      walnut: { color: [0.2, 0.185, 0.18] }, walnutWide: { color: [0.2, 0.185, 0.18] }, wall: { color: 0xcfccc6 }, floor: { color: 0x9a948c },
+      drape: { color: 0x2f3237 }, taupe: { color: 0x4a4d52 }, rug: { color: 0xbdb9b2 }, panel: { color: 0x6d6a66 },
+    },
+    things: { bed: { cover: ['#f1efea', '#3a3d42'] } },
+  },
+];
+
 export function buildDeluxe() {
   const soft = new THREE.Vector2(0.6, 0.6);
   const mat = {
@@ -208,10 +230,14 @@ export function buildDeluxe() {
     pane: new THREE.MeshStandardMaterial({ color: 0xcfe2ee, roughness: 0.02, metalness: 0.2, transparent: true, opacity: 0.07, depthWrite: false }),
     frame: M(0x2b2c30, { roughness: 0.5, metalness: 0.6 }),
     wood: P('walnut', 0.5, { color: 0xe6c9a8, roughness: 0.7 }),
+    // Not on anything as built: the look the panelling takes in the pale oak design.
+    paleOak: P('oak', 1.1, { color: 0xf1e9dc, roughness: 0.7 }),
+    paleOakWide: P('oak', 1.1, { color: 0xf1e9dc, roughness: 0.7 }, true),
     glowWarm: new THREE.MeshBasicMaterial({ color: 0xffd9a0 }),
     glowWhite: new THREE.MeshBasicMaterial({ color: 0xffffff }),
     glowShade: new THREE.MeshBasicMaterial({ color: 0xffe2b5 }),
   };
+  const designs = designer(mat, DESIGNS);
   const painting = paintingTexture();
 
   // ---- Shell: floor, walls (grouped so the near ones can be hidden), ceiling -----------
@@ -316,11 +342,15 @@ export function buildDeluxe() {
   for (const z of [3.62, 5.78]) slab(room, W - 0.5, W - 0.05, 0.46, 0.52, z - 0.2, z + 0.2, mat.walnut);
 
   // Bed: the made bed the other interiors use, its head against the walnut wall.
-  const bed = new THREE.Group();
-  bed.position.set(W - 0.07 - 1.0, 0.06, BZ);
-  bed.rotation.y = -Math.PI / 2;
-  room.add(bed);
-  FITTINGS.bed(bed, { w: 1.68, l: 2.0, head: false, base: 'linen', cover: ['#f4f1ea', '#e6dfd0'], bands: 5 }, finishes());
+  const fitted = finishes();
+  designs.pieces('bed', { cover: ['#f4f1ea', '#e6dfd0'] }, (o) => {
+    const bed = new THREE.Group();
+    bed.position.set(W - 0.07 - 1.0, 0.06, BZ);
+    bed.rotation.y = -Math.PI / 2;
+    room.add(bed);
+    FITTINGS.bed(bed, { w: 1.68, l: 2.0, head: false, base: 'linen', cover: o.cover, bands: 5 }, fitted);
+    return bed;
+  });
   // Rug under the foot of the bed.
   const rug = make(room, new THREE.PlaneGeometry(2.5, 2.9), mat.rug, 2.5, 0.006, BZ, { cast: false });
   rug.rotation.x = -Math.PI / 2;
@@ -358,7 +388,7 @@ export function buildDeluxe() {
   for (const [x, z] of [[-0.19, -0.19], [-0.19, 0.19], [0.19, -0.19], [0.19, 0.19]]) rod(chair, [x, 0.42, z], [x * 1.25, 0, z * 1.25], 0.016, mat.wood);
 
   // By the window: mustard armchair, side table, tripod lamp.
-  place(room, 'SheenChair', { at: [0.86, 0, 6.74], turn: 0.62 + Math.PI, width: 0.78, variant: 'Mango Velvet' });
+  designs.pieces('armchair', { variant: 'Mango Velvet' }, (o) => place(room, 'SheenChair', { at: [0.86, 0, 6.74], turn: 0.62 + Math.PI, width: 0.78, variant: o.variant }));
 
   const table = new THREE.Group();
   table.position.set(1.66, 0, 6.95);
@@ -488,6 +518,9 @@ export function buildDeluxe() {
     window: { x: W / 2, z: D, nx: 0, nz: 1 },
     lamps: lamps.map((light) => ({ light, base: light.intensity })),
     spot: ceilingSpot,
+    designs: designs.list,
+    get design() { return designs.current; },
+    setDesign: (id) => designs.apply(id),
     setLook(look) {
       night = look.night;
       mat.pane.opacity = 0.04 + 0.03 * night;

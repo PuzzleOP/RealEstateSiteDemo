@@ -638,6 +638,9 @@ button, input { font: inherit; color: inherit; }
   cursor: pointer;
 }
 .viewpoint:hover { border-color: var(--cream); }
+.tour-designs { align-items: center; }
+.tour-designs span { margin-right: 0.3rem; font-size: var(--step--1); color: var(--cream); }
+.tour-designs .viewpoint { min-height: 2.2rem; padding-block: 0.3rem; }
 .viewpoint[aria-pressed='true'] { background: var(--cream); border-color: var(--cream); color: var(--ink); }
 .tour-credit {
   position: absolute;

@@ -271,9 +271,11 @@ let tour = null;
 let tourBlocks = null;
 let tourGrounds = null;
 let tourFloor = null;
+let flatModel = null; // the interior itself, for its designs
 function ensureTour() {
   if (tour) return tour;
-  tour = createViewer($('tour'), buildEastGateFlat(), {
+  flatModel = buildEastGateFlat();
+  tour = createViewer($('tour'), flatModel, {
     siteUrl: 'data/eastgate.json',
     light: { room: 'assets/hdri/lebombo_1k.hdr', sky: SKY_PROBE, turn: 0, shade: 1, shadows: 150 },
     subject: (world, data) => {
@@ -560,6 +562,10 @@ function drawInside() {
   const sample = option.set
     ? `A 360° photograph of ${option.place}${state.photoShot ? `, taken ${state.photoShot.name}` : ''}: a sample, not the view from this apartment. `
     : '';
+  $('designs').replaceChildren(
+    h('span', { class: 'sr-outside-label', text: 'Design' }),
+    ...(flatModel?.designs || []).map((d) => h('button', { type: 'button', class: 'viewpoint', 'aria-pressed': String(d.id === flatModel.design), title: d.about, text: d.label, onclick: () => { flatModel.setDesign(d.id); drawInside(); } })),
+  );
   $('outside').hidden = state.standing === 'whole';
   $('outside').replaceChildren(
     h('span', { class: 'sr-outside-label', text: 'Outside the windows' }),

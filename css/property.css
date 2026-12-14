@@ -7,6 +7,11 @@
 .sr-loading[hidden] { display: none; }
 
 .property .sr-sheet { bottom: 6rem; }
+.pp-designs { margin-top: 1rem; }
+.pp-designs-label { font-size: var(--step--1); color: #5d6066; }
+.pp-designs-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.35rem; }
+.pp-designs-row .button { padding: 0.4rem 0.8rem; font-size: var(--step--1); }
+.pp-designs-about { margin-top: 0.5rem; font-size: var(--step--1); color: #5d6066; }
 .pp-price { margin-top: 0.5rem; font-family: var(--display); font-size: 1.7rem; line-height: 1.1; }
 .pp-plans { display: grid; gap: 1.5rem; }
 .pp-plan-open { stroke-dasharray: 10 8; stroke-width: 2; }

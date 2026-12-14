@@ -14,6 +14,7 @@ import { tex, make, slab, rod, rounded, mirror, pleated, standard as M, photo as
 import { stripes, duvetGeometry, pillowGeometry } from './fittings.js';
 import { surface } from './textures.js';
 import { place } from './models.js';
+import { designer } from './designs.js';
 
 export const W = 6.49; // party wall to party wall
 export const FACADE = 8.27; // inside face of the window wall
@@ -85,10 +86,9 @@ export function planShapes() {
 }
 
 // The blue and grey rug of triangles under the coffee table.
-function rugTexture() {
-  const shades = ['#2f4a6d', '#5b7896', '#aebccb', '#e6e3dc', '#7c8794', '#1f3350'];
+function rugTexture(shades = ['#2f4a6d', '#5b7896', '#aebccb', '#e6e3dc', '#7c8794', '#1f3350'], ground = '#d9d6cf') {
   return tex(512, 512, (g, w) => {
-    g.fillStyle = '#d9d6cf';
+    g.fillStyle = ground;
     g.fillRect(0, 0, w, w);
     const n = 8;
     const s = w / n;
@@ -112,6 +112,35 @@ function rugTexture() {
   });
 }
 
+// The flat in three designs (js/designs.js). The first is the flat as it is furnished.
+const DESIGNS = [
+  { id: 'furnished', label: 'As furnished', about: 'The flat as it is furnished on floor 4: matt black kitchen, oak, blue and mustard.' },
+  {
+    id: 'linen', label: 'Linen and oak', about: 'White kitchen units, a paler floor, linen curtains and sand colours.',
+    finishes: {
+      fronts: { color: 0xf1efe9, roughness: 0.45 }, oakFloor: { color: [1.3, 1.24, 1.12] },
+      mustard: { color: 0xd9cfbd }, slate: { color: 0xc9c2b4 }, bedframe: { color: 0xb9ad9b },
+    },
+    things: {
+      sofa: { variant: 'Champagne' }, armchair: { variant: 'Mango Velvet' },
+      rug: { shades: ['#d9cdb4', '#efe9dc', '#c9b999', '#f6f2ea', '#b8a98c', '#e4d9c3'], ground: '#efe9dc' },
+      duvet: { cover: ['#d9cdb4', '#f6f2ea'] },
+    },
+  },
+  {
+    id: 'midnight', label: 'Midnight', about: 'Navy kitchen units, a smoked floor, dark curtains, navy velvet and ochre.',
+    finishes: {
+      fronts: { color: 0x2e3d52 }, oakFloor: { color: [0.62, 0.5, 0.4] }, wall: { color: 0xe4e4e2 },
+      mustard: { color: 0x2e3d52 }, slate: { color: 0x23272e },
+    },
+    things: {
+      sofa: { variant: 'Navy' }, armchair: { variant: 'Mango Velvet' },
+      rug: { shades: ['#1f2a3a', '#2e3d52', '#d8a53a', '#e6e3dc', '#56657a', '#141b26'], ground: '#cfcbc2' },
+      duvet: { cover: ['#2e3d52', '#eef2ec'] },
+    },
+  },
+];
+
 /** Builds the apartment. The viewer walks it, lights it and puts the city outside it. */
 export function buildEastGateFlat() {
   const soft = new THREE.Vector2(0.16, 0.16);
@@ -125,6 +154,7 @@ export function buildEastGateFlat() {
     oakWide: P('oak', 0.75, { color: 0xf1e9dc, roughness: 0.62 }, true),
     door: P('walnut', 0.9, { color: new THREE.Color(1.15, 0.98, 0.8), roughness: 0.6 }),
     black: M(0x1b1c1f, { roughness: 0.72 }),
+    fronts: M(0x1b1c1f, { roughness: 0.72 }), // the kitchen units
     blackMetal: M(0x16161a, { roughness: 0.45, metalness: 0.5 }),
     smoked: M(0x15171a, { roughness: 0.08, metalness: 0.7, envMapIntensity: 1.5 }),
     white: M(0xf5f4f1, { roughness: 0.4 }),
@@ -144,6 +174,7 @@ export function buildEastGateFlat() {
     glowWarm: new THREE.MeshBasicMaterial({ color: 0xffe3b8 }),
     glowWhite: new THREE.MeshBasicMaterial({ color: 0xffffff }),
   };
+  const designs = designer(mat, DESIGNS);
 
   const room = new THREE.Group();
   const groups = { south: new THREE.Group(), north: new THREE.Group(), back: new THREE.Group(), facade: new THREE.Group(), inner: new THREE.Group() };
@@ -211,23 +242,23 @@ export function buildEastGateFlat() {
   slab(room, 2.34, 2.35, 0.05, 2.35, 3.025, 3.03, mat.frame, { cast: false });
 
   // ---- Kitchen: matt black units, oak fronts and worktop, breakfast bar ------------------
-  slab(room, 3.55, 4.15, 0, 2.3, 0, 0.6, mat.black); // fridge column
+  slab(room, 3.55, 4.15, 0, 2.3, 0, 0.6, mat.fronts); // fridge column
   slab(room, 4.15, 4.155, 0.05, 2.25, 0.6, 0.605, mat.frame, { cast: false });
-  slab(room, 4.15, W, 0.1, 0.86, 0, 0.58, mat.black);
+  slab(room, 4.15, W, 0.1, 0.86, 0, 0.58, mat.fronts);
   slab(room, 4.15, W, 0, 0.1, 0.04, 0.52, mat.blackMetal);
   slab(room, 4.15, W, 0.86, 0.9, 0, 0.62, mat.oakWide);
   slab(room, 4.15, W, 0.9, 1.45, 0, 0.018, mat.oakWide, { cast: false });
   slab(room, 4.15, 5.89, 1.45, 2.12, 0, 0.35, mat.oak);
-  slab(room, 3.55, W, 2.12, 2.3, 0, 0.36, mat.black);
-  slab(room, 5.89, W, 0.1, 0.86, 0.58, 1.45, mat.black);
+  slab(room, 3.55, W, 2.12, 2.3, 0, 0.36, mat.fronts);
+  slab(room, 5.89, W, 0.1, 0.86, 0.58, 1.45, mat.fronts);
   slab(room, 5.87, W, 0.86, 0.9, 0.62, 1.45, mat.oak);
   slab(room, W - 0.018, W, 0.9, 1.45, 0.02, 1.45, mat.oak, { cast: false });
   slab(room, 6.14, W, 1.45, 2.12, 0.35, 1.45, mat.oak);
-  slab(room, 5.89, W, 0, 2.3, 1.45, 2.05, mat.black); // oven column
+  slab(room, 5.89, W, 0, 2.3, 1.45, 2.05, mat.fronts); // oven column
   slab(room, 5.884, 5.89, 0.72, 1.3, 1.49, 2.01, mat.smoked, { cast: false });
   slab(room, 5.884, 5.89, 1.42, 1.78, 1.49, 2.01, mat.smoked, { cast: false });
   rod(room, [5.875, 1.25, 1.53], [5.875, 1.25, 1.97], 0.008, mat.blackMetal);
-  slab(room, 5.89, W, 0, 2.3, 2.05, 2.62, mat.black); // glass-fronted cabinet
+  slab(room, 5.89, W, 0, 2.3, 2.05, 2.62, mat.fronts); // glass-fronted cabinet
   slab(room, 5.884, 5.89, 0.95, 2.2, 2.1, 2.57, mat.smoked, { cast: false });
   slab(room, 6.0, 6.42, 0.902, 0.908, 0.72, 1.3, mat.smoked, { cast: false }); // hob
   slab(room, 4.5, 5.08, 0.895, 0.905, 0.1, 0.5, mat.blackMetal, { cast: false }); // sink
@@ -267,12 +298,15 @@ export function buildEastGateFlat() {
   place(ceiling, 'modern_ceiling_lamp_01', { at: [5.25, H, 3.85], hang: true, height: 1.0, shadow: false });
 
   // ---- Living room -------------------------------------------------------------------
-  place(room, 'GlamVelvetSofa', { at: [5.95, 0, 6.15], turn: -Math.PI / 2, width: 2.2, variant: 'Gray' });
+  designs.pieces('sofa', { variant: 'Gray' }, (o) => place(room, 'GlamVelvetSofa', { at: [5.95, 0, 6.15], turn: -Math.PI / 2, width: 2.2, variant: o.variant }));
   place(room, 'throw_pillows_01', { at: [6.02, 0.43, 5.5], turn: -Math.PI / 2, width: 0.8 });
-  place(room, 'SheenChair', { at: [4.75, 0, 7.5], turn: Math.PI, width: 0.8, variant: 'Peacock Velvet' });
+  designs.pieces('armchair', { variant: 'Peacock Velvet' }, (o) => place(room, 'SheenChair', { at: [4.75, 0, 7.5], turn: Math.PI, width: 0.8, variant: o.variant }));
   place(room, 'modern_coffee_table_01', { at: [4.6, 0, 6.15], depth: 1.15 });
-  const rug = flat(3.5, 5.42, 5.15, 7.1, new THREE.MeshStandardMaterial({ map: rugTexture(), normalMap: surface('carpet').normalMap, roughness: 1 }), 0.008);
-  rug.receiveShadow = true;
+  designs.pieces('rug', {}, (o) => {
+    const rug = flat(3.5, 5.42, 5.15, 7.1, new THREE.MeshStandardMaterial({ map: rugTexture(o.shades, o.ground), normalMap: surface('carpet').normalMap, roughness: 1 }), 0.008);
+    rug.receiveShadow = true;
+    return rug;
+  });
   // TV wall: a slatted cabinet, the television above it, books and a vase, the tall oak
   // cabinet by the window, a clock and the air conditioner.
   place(room, 'modern_wooden_cabinet', { at: [2.92, 0, 6.2], turn: Math.PI / 2, width: 1.8 });
@@ -296,12 +330,14 @@ export function buildEastGateFlat() {
   rbox(room, 0.12, 2.12, 0.07, 0.34, 5.38, 7.22, mat.bedframe, 0.03);
   for (const [x, z] of [[0.2, 5.46], [2.04, 5.46], [0.2, 7.14], [2.04, 7.14]]) slab(room, x - 0.03, x + 0.03, 0, 0.07, z - 0.03, z + 0.03, mat.blackMetal);
   rbox(room, 0.17, 2.08, 0.34, 0.56, 5.43, 7.17, mat.linen, 0.08);
-  const spread = stripes('#6f9a88', '#eef2ec', 11);
   const weave = new THREE.TextureLoader().load('assets/textures/linen_normal.jpg');
   weave.wrapS = weave.wrapT = THREE.RepeatWrapping;
   weave.repeat.set(5, 5);
-  const duvet = make(room, duvetGeometry(0.72, 2.16, 5.37, 7.23, 0.575, 0.3, 0.11), new THREE.MeshStandardMaterial({ map: spread, normalMap: weave, normalScale: new THREE.Vector2(0.7, 0.7), roughness: 1, side: THREE.DoubleSide }), 0, 0, 0);
-  duvet.castShadow = true;
+  designs.pieces('duvet', { cover: ['#6f9a88', '#eef2ec'] }, (o) => {
+    const duvet = make(room, duvetGeometry(0.72, 2.16, 5.37, 7.23, 0.575, 0.3, 0.11), new THREE.MeshStandardMaterial({ map: stripes(o.cover[0], o.cover[1], 11), normalMap: weave, normalScale: new THREE.Vector2(0.7, 0.7), roughness: 1, side: THREE.DoubleSide }), 0, 0, 0);
+    duvet.castShadow = true;
+    return duvet;
+  });
   for (const z of [5.86, 6.74]) {
     for (const geo of pillowGeometry(0.72, 0.46, 0.2)) {
       const pillow = make(room, geo, mat.linen, 0.47, 0.72, z);
@@ -412,6 +448,9 @@ export function buildEastGateFlat() {
     window: { x: 4.2, z: OUT, nx: 0, nz: 1 },
     lamps,
     spot: ceilingSpot,
+    designs: designs.list,
+    get design() { return designs.current; },
+    setDesign: (id) => designs.apply(id),
     setLook(look) {
       mat.pane.opacity = 0.035 + 0.035 * look.night;
       mat.sheer.opacity = 0.5 - 0.1 * look.night;

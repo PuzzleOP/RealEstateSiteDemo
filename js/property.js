@@ -37,6 +37,10 @@ const state = {
   sheet: false,
 };
 
+// The design asked for in the address (?d=harbour), or the first.
+const askedDesign = new URLSearchParams(location.search).get('d');
+if (interior.designs.some((d) => d.id === askedDesign)) interior.setDesign(askedDesign);
+
 document.title = `${plan.name}: ${plan.kind.toLowerCase()} walk-through (demonstration)`;
 $('title').textContent = plan.name;
 $('subtitle').textContent = `${plan.kind}. ${plan.place}`;
@@ -80,6 +84,17 @@ function setOutside(id) {
   state.shot = null;
   tour.setPhotoView(id === 'none' ? null : OUTSIDE[id]);
   draw();
+}
+
+function setDesign(id) {
+  interior.setDesign(id);
+  const url = new URL(location.href);
+  if (id === interior.designs[0].id) url.searchParams.delete('d');
+  else url.searchParams.set('d', id);
+  history.replaceState(null, '', url);
+  // The stills in the details sheet are of the design before; make them again.
+  if (state.sheet) openSheet();
+  else draw();
 }
 
 function setCut(level) {
@@ -126,6 +141,11 @@ function drawHint() {
 function draw() {
   const walking = state.standing !== 'whole';
   drawHint();
+
+  const designs = $('designs');
+  designs.replaceChildren(h('span', { class: 'sr-outside-label', text: 'Design' }));
+  for (const d of interior.designs) designs.append(h('button', { type: 'button', class: 'viewpoint', 'aria-pressed': String(interior.design === d.id), title: d.about, text: d.label, onclick: () => setDesign(d.id) }));
+  designs.hidden = interior.designs.length < 2 || state.sheet;
 
   const outside = $('outside');
   outside.replaceChildren(h('span', { class: 'sr-outside-label', text: 'Outside the windows' }));
@@ -220,6 +240,11 @@ function openSheet() {
       h('h2', { id: 'sheet-title', text: plan.name }),
       h('p', { class: 'pp-price', text: plan.price }),
       h('p', { text: plan.about }),
+      interior.designs.length > 1 ? h('div', { class: 'pp-designs' },
+        h('p', { class: 'pp-designs-label', text: 'Shown in' }),
+        h('div', { class: 'pp-designs-row' }, interior.designs.map((d) => h('button', { type: 'button', class: 'button button-quiet', 'aria-pressed': String(interior.design === d.id), text: d.label, onclick: () => setDesign(d.id) }))),
+        h('p', { class: 'pp-designs-about', text: interior.designs.find((d) => d.id === interior.design).about }),
+      ) : null,
       h('dl', { class: 'sr-facts' }, plan.facts.map(([k, v]) => h('div', {}, h('dt', { text: k }), h('dd', { text: v })))),
       h('div', { class: 'sr-actions' },
         h('button', { type: 'button', class: 'button button-accent', text: 'Walk through it', onclick: () => { closeSheet(); stand(plan.viewpoints[0].id); } }),

@@ -434,7 +434,8 @@ async function openTour(unit, returnFocus) {
       await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
       const [{ createViewer }, deluxe] = await Promise.all([import('./viewer.js'), import('./interior-deluxe.js')]);
       placeUnit = deluxe.deluxePlacement;
-      tour = createViewer(el.tourCanvas, deluxe.buildDeluxe(), {
+      const room = deluxe.buildDeluxe();
+      tour = createViewer(el.tourCanvas, room, {
         hooks: {
           onMode: syncTourMode,
           onPov: (heading, pitch, hfov) => street.setPov(heading, pitch, hfov),
@@ -446,6 +447,18 @@ async function openTour(unit, returnFocus) {
         },
       });
       tour.setTime(dayBar.hour, dayBar.season);
+      // The room in its designs: the same room in other finishes.
+      const designs = $('tour-designs');
+      designs.append(node('span', { text: 'Design' }));
+      for (const d of room.designs) {
+        designs.append(node('button', {
+          class: 'viewpoint', type: 'button', text: d.label, title: d.about, 'aria-pressed': String(d.id === room.design),
+          onclick: () => {
+            room.setDesign(d.id);
+            for (const b of designs.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.textContent === d.label));
+          },
+        }));
+      }
       for (const vp of tour.viewpoints) {
         el.viewpoints.append(node('button', {
           class: 'viewpoint', type: 'button', text: vp.label, 'data-id': vp.id, 'aria-pressed': 'false',

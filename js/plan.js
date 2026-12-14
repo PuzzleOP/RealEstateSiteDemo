@@ -29,6 +29,7 @@ import * as THREE from 'three';
 import { make, slab, rod } from './kit.js';
 import { place } from './models.js';
 import { finishes, FITTINGS } from './fittings.js';
+import { designer } from './designs.js';
 
 const SIDES = {
   north: (c, inside) => inside || c.z > 0,
@@ -41,6 +42,7 @@ const INWARD = { north: 1, south: -1, west: 1, east: -1 };
 
 export function buildFromPlan(plan) {
   const mat = finishes();
+  const designs = designer(mat, plan.designs);
   const { w: W, d: D } = plan.size;
   const trim = mat[plan.trim || 'frame'];
   const top = plan.levels.length - 1;
@@ -184,20 +186,23 @@ export function buildFromPlan(plan) {
       const y = y0 + (thing.y ?? 0);
       const parent = thing.high ? overhead : storey;
       const quarter = Math.round((thing.turn ?? 0) / 90) % 2 !== 0;
-      let foot = null;
-      if (thing.model) {
-        const { model, at, y: _y, turn, block: _b, high: _h, ...rest } = thing;
-        place(parent, model, { ...rest, at: [x, y, z], turn: THREE.MathUtils.degToRad(turn ?? 0) });
-        foot = thing.block || null;
-      } else {
+      // A thing with a `key` can be built differently in each design; what it stands on
+      // (its footprint) is the same in all of them.
+      let foot;
+      designs.pieces(thing.key, thing, (t) => {
+        if (t.model) {
+          const { model, at, y: _y, turn, block: _b, high: _h, key: _k, fit: _f, ...rest } = t;
+          if (foot === undefined) foot = t.block || null;
+          return place(parent, model, { ...rest, at: [x, y, z], turn: THREE.MathUtils.degToRad(turn ?? 0) });
+        }
         const g = new THREE.Group();
         g.position.set(x, y, z);
-        g.rotation.y = THREE.MathUtils.degToRad(thing.turn ?? 0);
+        g.rotation.y = THREE.MathUtils.degToRad(t.turn ?? 0);
         parent.add(g);
-        foot = FITTINGS[thing.fit](g, thing, mat, { lamps });
-        if (thing.block === false) foot = null;
-        else if (thing.block) foot = thing.block;
-      }
+        const stands = FITTINGS[t.fit](g, t, mat, { lamps });
+        if (foot === undefined) foot = t.block === false ? null : t.block || stands;
+        return g;
+      });
       if (foot) {
         const [fw, fd] = quarter && !thing.model ? [foot[1], foot[0]] : foot;
         const rect = [x - fw / 2, x + fw / 2, z - fd / 2, z + fd / 2];
@@ -261,6 +266,10 @@ export function buildFromPlan(plan) {
     orbit: plan.orbit || { home: [W / 2 + reach * 0.8, H + reach * 1.05, D + reach * 0.85], target: [W / 2, 0.8, D / 2], min: reach * 0.8, max: reach * 3.2 },
     window: plan.window,
     lamps,
+    /** The designs this property can be shown in, and the one on show. */
+    designs: designs.list,
+    get design() { return designs.current; },
+    setDesign: (id) => designs.apply(id),
     /** Opens the cutaway down to one storey (0 is the ground floor); null shows them all. */
     showLevel(level) {
       shown = level;

@@ -1,6 +1,8 @@
 // Shared building blocks for the interiors: seeded randomness, drawn textures, materials
 // that know how many metres one repeat of their photograph covers, and box-by-corners helpers.
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
 import { surface, boxUV, scaleUV } from './textures.js';
 
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -64,6 +66,45 @@ export function make(parent, geo, mat, x, y, z, { cast = true, receive = true } 
 /** Box given by its min/max corners. */
 export function slab(parent, x0, x1, y0, y1, z0, z1, mat, opts) {
   return make(parent, new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), mat, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, opts);
+}
+
+/**
+ * A looking glass: a pane that shows the room in front of it. `geo` is flat and faces +z
+ * before `turn` (radians about the vertical). It draws the room a second time whenever it
+ * is in view, so a room gets one or two of these, not a wall of them.
+ */
+export function mirror(parent, geo, x, y, z, turn = 0) {
+  const glass = new Reflector(geo, { textureWidth: 768, textureHeight: 768, color: 0xe4e9ea, clipBias: 0.003 });
+  glass.position.set(x, y, z);
+  glass.rotation.y = turn;
+  glass.userData.noAO = true; // and it stays out of the contact-shade passes
+  parent.add(glass);
+  return glass;
+}
+
+/** A box by its corners with eased edges, for upholstery and anything a hand would touch. */
+export function rounded(parent, x0, x1, y0, y1, z0, z1, material, radius = 0.02) {
+  const size = [x1 - x0, y1 - y0, z1 - z0];
+  const geo = new RoundedBoxGeometry(...size, 4, Math.max(0.001, Math.min(radius, Math.min(...size) / 2 - 0.001)));
+  const tile = material.userData?.tile;
+  if (tile) {
+    // Lay the photograph on by position, so it keeps its real size on every face.
+    const { position: p, normal: n, uv } = geo.attributes;
+    const turn = !!material.userData.turn;
+    for (let i = 0; i < uv.count; i++) {
+      const ax = Math.abs(n.getX(i));
+      const ay = Math.abs(n.getY(i));
+      const az = Math.abs(n.getZ(i));
+      let u = p.getX(i);
+      let v = p.getY(i);
+      if (ay >= ax && ay >= az) v = p.getZ(i);
+      else if (ax >= az) u = p.getZ(i);
+      if (turn) uv.setXY(i, v / tile, u / tile);
+      else uv.setXY(i, u / tile, v / tile);
+    }
+    geo.userData.fitted = true;
+  }
+  return make(parent, geo, material, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
 }
 
 export function rod(parent, a, b, radius, mat) {

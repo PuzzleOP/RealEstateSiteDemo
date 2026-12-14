@@ -45,16 +45,21 @@ export function loadProbe(renderer, url, done) {
 /**
  * @param canvas     where to draw
  * @param interior   what a builder returned: size, group, cutaway parts, blocks, viewpoints
- * @param options    siteUrl: the surroundings to load; subject(world): draws the building
- *                   itself into the view outside; hooks: onMode, onPov, onAttribution, onLook,
- *                   onFrame;
+ * @param options    siteUrl: the surroundings to load, or null for a property that stands
+ *                   nowhere in particular (it gets open ground of the colour `ground` and
+ *                   the sky); subject(world): draws the building itself into the view
+ *                   outside; hooks: onMode, onPov, onAttribution, onLook, onFrame, onLevel
+ *                   (the floor you stand on changed), onGrab (the visitor took the view);
  *                   light: { room, sky, turn, shade, shadows } for photographic lighting:
  *                   light probes (.hdr) for the interior and for the view outside, the
  *                   room probe's turn about the vertical, contact shade, outdoor shadows
  */
-export function createViewer(canvas, interior, { siteUrl = 'data/site.json', subject = null, hooks = {}, light = null } = {}) {
+export function createViewer(canvas, interior, { siteUrl = 'data/site.json', subject = null, hooks = {}, light = null, ground = 0x77806c } = {}) {
   const { w: W, d: D, h: H } = interior.size;
   const EYE = interior.eye ?? 1.6;
+  // The floors you can stand on. A builder with one floor gives only `blocks`.
+  const levels = interior.levels || [{ y: 0, blocks: interior.blocks }];
+  const links = interior.links || [];
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.autoClear = false;
@@ -126,15 +131,20 @@ export function createViewer(canvas, interior, { siteUrl = 'data/site.json', sub
   async function buildWorld() {
     if (worldParts.ready || worldParts.loading) return;
     worldParts.loading = true;
+    const base = new THREE.Mesh(
+      new THREE.CircleGeometry(19000, 48),
+      new THREE.MeshStandardMaterial({ color: ground, roughness: 1 }),
+    );
+    base.rotation.x = -Math.PI / 2;
+    base.position.y = -0.5;
+    world.add(base);
+    if (!siteUrl) {
+      worldParts.ready = true;
+      applyLook();
+      return;
+    }
     try {
       const site = await (await fetch(siteUrl)).json();
-      const base = new THREE.Mesh(
-        new THREE.CircleGeometry(19000, 48),
-        new THREE.MeshStandardMaterial({ color: 0x77806c, roughness: 1 }),
-      );
-      base.rotation.x = -Math.PI / 2;
-      base.position.y = -0.5;
-      world.add(base);
       const ground = satelliteGround({
         material: (map) => new THREE.MeshStandardMaterial({ map, roughness: 1, color: new THREE.Color(1.25, 1.25, 1.25) }),
         onAttribution: (text) => hooks.onAttribution?.(text),
@@ -268,7 +278,8 @@ export function createViewer(canvas, interior, { siteUrl = 'data/site.json', sub
   controls.target.copy(ORBIT_TARGET);
 
   const first = interior.viewpoints[0];
-  const walk = { x: first.pos[0], z: first.pos[1], yaw: 0, pitch: -0.06, target: null, stuck: 0 };
+  const walk = { x: first.pos[0], z: first.pos[1], level: first.level ?? 0, zone: -1, yaw: 0, pitch: -0.06, target: null, stuck: 0 };
+  let drift = 0; // a slow turn of the head while standing, for the guided tour
   const keys = new Set();
   const marker = new THREE.Mesh(
     new THREE.RingGeometry(0.13, 0.17, 40),
@@ -293,10 +304,15 @@ export function createViewer(canvas, interior, { siteUrl = 'data/site.json', sub
 
   function free(x, z) {
     if (x < RADIUS || x > W - RADIUS || z < RADIUS || z > D - RADIUS) return false;
-    for (const [x0, x1, z0, z1] of interior.blocks) {
+    for (const [x0, x1, z0, z1] of levels[walk.level].blocks) {
       if (x > x0 - RADIUS && x < x1 + RADIUS && z > z0 - RADIUS && z < z1 + RADIUS) return false;
     }
     return true;
+  }
+
+  // Stairs: stepping onto the foot (or the head) of a flight takes you to the other floor.
+  function zoneAt() {
+    return links.findIndex((l) => l.level === walk.level && walk.x > l.zone[0] && walk.x < l.zone[1] && walk.z > l.zone[2] && walk.z < l.zone[3]);
   }
 
   function moveBy(dx, dz) {
@@ -314,13 +330,21 @@ export function createViewer(canvas, interior, { siteUrl = 'data/site.json', sub
   }
 
   function standAt(vp, seconds) {
-    const toPos = new THREE.Vector3(vp.pos[0], EYE, vp.pos[1]);
+    const level = vp.level ?? 0;
+    const toPos = new THREE.Vector3(vp.pos[0], EYE + levels[level].y, vp.pos[1]);
     const toLook = new THREE.Vector3(...vp.look);
     controls.enabled = false;
     mode = 'transition';
+    marker.material.opacity = 0;
     startTween(toPos, toLook, vp.fov ?? 68, seconds, () => {
       walk.x = vp.pos[0];
       walk.z = vp.pos[1];
+      if (level !== walk.level) {
+        walk.level = level;
+        hooks.onLevel?.(level);
+      }
+      floorPlane.constant = -levels[level].y;
+      walk.zone = zoneAt();
       Object.assign(walk, yawPitchTo(toPos, toLook));
       walk.target = null;
       mode = 'walk';
@@ -371,6 +395,7 @@ export function createViewer(canvas, interior, { siteUrl = 'data/site.json', sub
 
   canvas.addEventListener('pointerdown', (ev) => {
     if (mode !== 'walk') return;
+    hooks.onGrab?.();
     canvas.setPointerCapture(ev.pointerId);
     drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, yaw: walk.yaw, pitch: walk.pitch, moved: false };
   });
@@ -390,7 +415,7 @@ export function createViewer(canvas, interior, { siteUrl = 'data/site.json', sub
     if (ev.pointerType === 'mouse') {
       const p = floorPoint(ev);
       if (p && free(p.x, p.z)) {
-        marker.position.set(p.x, 0.02, p.z);
+        marker.position.set(p.x, p.y + 0.02, p.z);
         marker.material.opacity = 0.55;
       } else marker.material.opacity = 0;
     }
@@ -404,7 +429,7 @@ export function createViewer(canvas, interior, { siteUrl = 'data/site.json', sub
     if (p) {
       walk.target = p;
       walk.stuck = 0;
-      marker.position.set(p.x, 0.02, p.z);
+      marker.position.set(p.x, p.y + 0.02, p.z);
       marker.material.opacity = 0.9;
     }
   };
@@ -418,6 +443,7 @@ export function createViewer(canvas, interior, { siteUrl = 'data/site.json', sub
     if (ev.target instanceof HTMLElement && ev.target.closest('input, textarea, select')) return;
     if (ev.type === 'keydown') {
       if (mode === 'walk') {
+        if (!keys.size) hooks.onGrab?.();
         keys.add(ev.code);
         ev.preventDefault();
       }
@@ -433,6 +459,7 @@ export function createViewer(canvas, interior, { siteUrl = 'data/site.json', sub
   function updateWalk(dt) {
     const turn = (keys.has('ArrowLeft') ? 1 : 0) - (keys.has('ArrowRight') ? 1 : 0);
     if (turn) walk.yaw += turn * 1.9 * dt;
+    else if (drift && !drag) walk.yaw += drift * dt;
     const ahead = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
     const strafe = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0);
     const speed = 1.7 * dt;
@@ -456,8 +483,13 @@ export function createViewer(canvas, interior, { siteUrl = 'data/site.json', sub
       }
       if (!walk.target) marker.material.opacity = 0;
     } else if (marker.material.opacity > 0.56) marker.material.opacity -= dt;
-    camera.position.set(walk.x, EYE, walk.z);
+    camera.position.set(walk.x, EYE + levels[walk.level].y, walk.z);
     camera.rotation.set(walk.pitch, walk.yaw, 0, 'YXZ');
+    const zone = zoneAt();
+    if (zone !== walk.zone) {
+      walk.zone = zone;
+      if (zone >= 0) standAt(links[zone].to, 1.7);
+    }
   }
 
   function frame() {
@@ -582,6 +614,13 @@ export function createViewer(canvas, interior, { siteUrl = 'data/site.json', sub
     },
     setMode,
     goTo,
+    /** Turns the head slowly while standing (radians a second); 0 stops it. */
+    setDrift(rate) {
+      drift = rate;
+    },
+    get level() {
+      return walk.level;
+    },
     /** Clock hour in Skopje (0 to 24) and, optionally, which of the four season days. */
     setTime(nextHour, nextSeason = season) {
       hour = clamp(nextHour, 0, 24);
@@ -615,7 +654,7 @@ export function createViewer(canvas, interior, { siteUrl = 'data/site.json', sub
     /** Resolves once the surroundings outside the windows are built. */
     whenReady() {
       return new Promise((resolve) => {
-        const check = () => (worldParts.ready ? resolve() : setTimeout(check, 120));
+        const check = () => (worldParts.ready || !siteUrl ? resolve() : setTimeout(check, 120));
         check();
       });
     },
@@ -626,7 +665,7 @@ export function createViewer(canvas, interior, { siteUrl = 'data/site.json', sub
       const saved = { pos: camera.position.clone(), quat: camera.quaternion.clone(), fov: camera.fov, aspect: camera.aspect, ratio: renderer.getPixelRatio() };
       renderer.setPixelRatio(1);
       renderer.setSize(width, height, false);
-      camera.position.set(vp.pos[0], EYE, vp.pos[1]);
+      camera.position.set(vp.pos[0], EYE + levels[vp.level ?? 0].y, vp.pos[1]);
       camera.lookAt(...vp.look);
       camera.fov = vp.fov ?? 68;
       camera.aspect = width / height;

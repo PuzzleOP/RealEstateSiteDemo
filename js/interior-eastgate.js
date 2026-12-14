@@ -10,8 +10,8 @@
 // Frame: metres, x along the facade (towards the north), z from the back of the flat to the
 // window wall and on to the balcony. Looking out of the window, +x is on your left.
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { tex, make, slab, rod, pleated, clamp, smooth, standard as M, photo as P } from './kit.js';
+import { tex, make, slab, rod, rounded, mirror, pleated, standard as M, photo as P } from './kit.js';
+import { stripes, duvetGeometry, pillowGeometry } from './fittings.js';
 import { surface } from './textures.js';
 import { place } from './models.js';
 
@@ -57,7 +57,7 @@ const OTHER_BLOCKS = [
 
 export const VIEWPOINTS = [
   { id: 'entrance', label: 'Entrance', pos: [2.7, 1.45], look: [4.2, 1.2, 7.5] },
-  { id: 'kitchen', label: 'Kitchen', pos: [4.3, 1.45], look: [6.2, 1.0, 0.5] },
+  { id: 'kitchen', label: 'Kitchen', pos: [3.9, 2.25], look: [5.9, 1.0, 0.5], fov: 74 },
   { id: 'dining', label: 'Dining', pos: [3.5, 2.75], look: [5.6, 0.9, 5.2] },
   { id: 'living', label: 'Living room', pos: [5.0, 5.05], look: [2.72, 1.0, 6.5] },
   { id: 'window', label: 'Window view', pos: [3.56, 5.75], look: [4.25, 1.25, 30], fov: 66 },
@@ -112,49 +112,6 @@ function rugTexture() {
   });
 }
 
-function stripes(base, line, count) {
-  return tex(256, 256, (g, w, h) => {
-    g.fillStyle = base;
-    g.fillRect(0, 0, w, h);
-    g.fillStyle = line;
-    for (let i = 0; i < count; i++) g.fillRect((i + 0.3) * (w / count), 0, (w / count) * 0.24, h);
-  });
-}
-
-// A sheet lying on a mattress: flat on top with soft creases, falling over the sides and foot.
-function duvetGeometry(x0, x1, z0, z1, top, drop, edge) {
-  const geo = new THREE.PlaneGeometry(x1 - x0, z1 - z0, 56, 56);
-  geo.rotateX(-Math.PI / 2);
-  geo.translate((x0 + x1) / 2, 0, (z0 + z1) / 2);
-  const p = geo.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i);
-    const z = p.getZ(i);
-    const fall = smooth(clamp(Math.max(x - (x1 - edge), z0 + edge - z, z - (z1 - edge)) / edge, 0, 1));
-    const crease = Math.sin(x * 7 + z * 3.1) * 0.5 + Math.sin(z * 11 - x * 4.3) * 0.32 + Math.sin(x * 19 + z * 15) * 0.18;
-    p.setY(i, top + 0.03 * (1 - fall) - drop * fall + crease * 0.014 * (1 + 1.6 * fall));
-  }
-  geo.computeVertexNormals();
-  return geo;
-}
-
-// A filled pillow: two bulging faces that meet in a seam.
-function pillowGeometry(w, d, h) {
-  const face = (sign) => {
-    const geo = new THREE.PlaneGeometry(w, d, 18, 18);
-    geo.rotateX(-Math.PI / 2);
-    const p = geo.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const u = (p.getX(i) / w) * 2;
-      const v = (p.getZ(i) / d) * 2;
-      p.setY(i, sign * (h / 2) * Math.pow(Math.max(0, (1 - u * u) * (1 - v * v)), 0.32));
-    }
-    geo.computeVertexNormals();
-    return geo;
-  };
-  return [face(1), face(-1)];
-}
-
 /** Builds the apartment. The viewer walks it, lights it and puts the city outside it. */
 export function buildEastGateFlat() {
   const soft = new THREE.Vector2(0.16, 0.16);
@@ -194,30 +151,7 @@ export function buildEastGateFlat() {
   const ceiling = new THREE.Group();
   room.add(ceiling);
   const box = (parent, [x0, x1, z0, z1], y0, y1, material, opts) => slab(parent, x0, x1, y0, y1, z0, z1, material, opts);
-  // A box with eased edges, for upholstery and anything a hand would touch.
-  const rbox = (parent, x0, x1, y0, y1, z0, z1, material, radius = 0.02) => {
-    const size = [x1 - x0, y1 - y0, z1 - z0];
-    const geo = new RoundedBoxGeometry(...size, 4, Math.min(radius, Math.min(...size) / 2 - 0.001));
-    const tile = material.userData?.tile;
-    if (tile) {
-      // Lay the photograph on by position, so it keeps its real size on every face.
-      const { position: p, normal: n, uv } = geo.attributes;
-      const turn = !!material.userData.turn;
-      for (let i = 0; i < uv.count; i++) {
-        const ax = Math.abs(n.getX(i));
-        const ay = Math.abs(n.getY(i));
-        const az = Math.abs(n.getZ(i));
-        let u = p.getX(i);
-        let v = p.getY(i);
-        if (ay >= ax && ay >= az) v = p.getZ(i);
-        else if (ax >= az) u = p.getZ(i);
-        if (turn) uv.setXY(i, v / tile, u / tile);
-        else uv.setXY(i, u / tile, v / tile);
-      }
-      geo.userData.fitted = true;
-    }
-    return make(parent, geo, material, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
-  };
+  const rbox = rounded;
   const flat = (x0, x1, z0, z1, material, y) => {
     const m = make(room, new THREE.PlaneGeometry(x1 - x0, z1 - z0), material, (x0 + x1) / 2, y, (z0 + z1) / 2, { cast: false });
     m.rotation.x = -Math.PI / 2;
@@ -402,10 +336,12 @@ export function buildEastGateFlat() {
   make(room, new THREE.CylinderGeometry(0.12, 0.12, 0.012, 24), mat.chrome, 0.75, 2.19, 3.0);
   slab(room, 0.012, 0.46, 0.5, 0.85, 1.76, 2.4, mat.white); // vanity
   slab(room, 0.012, 0.47, 0.85, 0.9, 1.75, 2.41, mat.ceramic);
-  rod(room, [0.1, 0.9, 2.08], [0.1, 1.06, 2.08], 0.011, mat.chrome);
-  rod(room, [0.1, 1.06, 2.08], [0.22, 1.04, 2.08], 0.009, mat.chrome);
+  const basin = make(room, new THREE.CylinderGeometry(0.19, 0.13, 0.11, 32), mat.ceramic, 0.26, 0.955, 2.08);
+  basin.scale.set(0.85, 1, 1.15);
+  rod(room, [0.06, 0.9, 2.08], [0.06, 1.16, 2.08], 0.011, mat.chrome);
+  rod(room, [0.06, 1.16, 2.08], [0.2, 1.13, 2.08], 0.009, mat.chrome);
   slab(room, 0.012, 0.15, 1.25, 1.9, 1.8, 2.36, mat.white); // mirror cabinet
-  slab(room, 0.15, 0.156, 1.27, 1.88, 1.82, 2.34, mat.mirror, { cast: false });
+  mirror(room, new THREE.PlaneGeometry(0.52, 0.61), 0.153, 1.575, 2.08, Math.PI / 2);
   slab(room, 0.02, 0.62, 0, 0.85, 0.95, 1.55, mat.white); // washing machine
   const drum = make(room, new THREE.CylinderGeometry(0.19, 0.19, 0.02, 32), mat.smoked, 0.63, 0.45, 1.25, { cast: false });
   drum.rotation.z = Math.PI / 2;

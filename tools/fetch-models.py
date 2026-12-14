@@ -15,11 +15,19 @@ UA = {'User-Agent': 'asset-fetch/1.0'}
 THREE = 'https://cdn.jsdelivr.net/npm/three@0.171.0/examples/jsm/'
 ADDONS = ['loaders/GLTFLoader.js', 'loaders/RGBELoader.js', 'geometries/RoundedBoxGeometry.js',
           'postprocessing/EffectComposer.js', 'postprocessing/RenderPass.js', 'postprocessing/GTAOPass.js',
-          'postprocessing/OutputPass.js']
+          'postprocessing/OutputPass.js', 'objects/Reflector.js']
 POLYHAVEN = ['modern_coffee_table_01', 'modern_wooden_cabinet', 'side_table_01',
              'modern_ceiling_lamp_01', 'potted_plant_02', 'potted_plant_04', 'throw_pillows_01',
              'outdoor_table_chair_set_01', 'hanging_picture_frame_01',
-             'book_encyclopedia_set_01', 'wooden_bowl_02', 'ceramic_vase_03', 'wall_clock', 'dining_chair_02']
+             'book_encyclopedia_set_01', 'wooden_bowl_02', 'ceramic_vase_03', 'wall_clock', 'dining_chair_02',
+             # the beach house, the family house and the cabin
+             'painted_wooden_chair_01', 'coffee_table_round_01', 'ceiling_fan', 'lambis_shell',
+             'potted_plant_01', 'pachira_aquatica_01', 'wicker_basket_01', 'vintage_day_bed', 'Rockingchair_01',
+             'sofa_03', 'scandinavian_masonry_heater', 'wooden_stool_01', 'vintage_wooden_drawer_01', 'Lantern_01',
+             'wicker_basket_02', 'wooden_bookshelf_worn', 'fancy_picture_frame_01', 'painted_wooden_nightstand',
+             'mid_century_lounge_chair', 'modern_coffee_table_02',
+             'wooden_display_shelves_01', 'drawer_cabinet', 'standing_picture_frame_01', 'desk_lamp_arm_01',
+             'small_wooden_table_01']
 KHRONOS = {
     'GlamVelvetSofa': '(c) 2021 Wayfair, LLC, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), model by Eric Chadwick',
     'SheenChair': '(c) 2020 Wayfair, LLC, CC0 1.0, model by Eric Chadwick',

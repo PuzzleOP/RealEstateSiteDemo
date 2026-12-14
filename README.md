@@ -1,17 +1,27 @@
-# Limak Skopje Luxury Hotel, concept site
+# Five properties you can walk through (demonstration)
 
-An independent concept website for the Limak Skopje Luxury Hotel beside Diamond Mall in
-Centar, Skopje. It is not the hotel's official site and takes no bookings.
+A static site that presents property the way a sales kiosk does: a furnished 3D model you walk
+through in the browser, with the time of day and the view outside the windows.
+`index.html` lists five:
 
-- A 3D model of the hotel among the real building footprints of Centar is the page's hero.
-  Pick a floor on the building, pick a room, then walk through a Deluxe Room in 3D.
-- The view out of each room's window is a 3D model of the real surroundings for that room's
-  floor, position and side of the building.
-- Below it: rooms, dining and spa, meeting halls, and a map of the Municipality of Centar.
+| Listing | Page | What it is |
+| --- | --- | --- |
+| Casa Marea, beach house | `property.html?p=beach-house` | Invented. One floor, a deck on the sand |
+| Garden House, two floors | `property.html?p=family-house` | Invented. Stairs you walk up and down |
+| Pine Lake Cabin | `property.html?p=cabin` | Invented. Timber, open roof, a stove and a porch |
+| Deluxe Room 309 | `hotel.html` | Concept site for the Limak Skopje Luxury Hotel, Centar, Skopje |
+| One-bedroom 2T1 | `showroom.html` | Concept presentation of a real flat, East Gate Living, Skopje |
 
-There is a second page, `showroom.html`: an apartment presentation in the style of a sales
-kiosk, built on a real Skopje flat whose developer publishes the floor plan (East Gate Living,
-block A1, type 2T1). See "The apartment presentation" below.
+The three invented listings are demonstrations: the property, its price and its address do not
+exist, and the pages say so. The hotel and apartment pages are independent concept studies of
+real buildings. They are not the official sites, are not made by or for the owners and take no
+bookings, and they say so on screen.
+
+The hotel page: a 3D model of the hotel among the real building footprints of Centar. Pick a
+floor on the building, pick a room, then walk through a Deluxe Room; the view out of the window
+is a model of the real surroundings for that room's floor and side. Below it: rooms, dining and
+spa, meeting halls and a map of the municipality. The apartment page is described under "The
+apartment presentation" below.
 
 ## Run it
 
@@ -22,9 +32,30 @@ the fonts are already in `vendor/`.
 npm start
 ```
 
-Then open http://localhost:4173. A link such as `#room-310-inside` opens that room directly.
-The apartment presentation is at http://localhost:4173/showroom.html
-(`#inside/A1-2-4/window` opens the window view of the flat on floor 4).
+Then open http://localhost:4173. Links can open one place directly:
+`hotel.html#room-310-inside` (that hotel room), `showroom.html#inside/A1-2-4/window` (the window
+view of the flat on floor 4), `property.html?p=cabin#stove` (a viewpoint of a listing).
+
+To host it, upload the folder as it is to any static host; there is no build step. The 3D
+models, textures and 360° photographs come to about 240 MB.
+
+## The demonstration listings
+
+`property.html` shows whichever listing `?p=` names. On the page: the whole house as a cutaway
+model (one floor at a time in the two-floor house), a button for every room, walking by clicking
+the floor or with the arrow keys, the time-of-day bar, sample 360° photographs outside the
+windows, a guided tour that visits every room by itself, and "Details and plan" with the facts,
+a floor plan and a still of every room.
+
+A listing is one plain description in `js/properties.js`: its size, rooms, walls with their
+doors and windows, furniture by position in metres, viewpoints and facts. `js/plan.js` builds
+the 3D model from it and the drawn floor plan comes from the same data, so the two cannot
+disagree. The format is documented at the top of `js/plan.js`. To add a listing, copy one in
+`js/properties.js`, change it, and add a row to `index.html` with a cover picture in
+`assets/covers/`.
+
+For a real listing, replace the sample 360° photographs as described at the end of the next
+section (the sets for these pages are in `OUTSIDE` in `js/properties.js`).
 
 ## The apartment presentation
 
@@ -91,14 +122,20 @@ documentation and have not been run with a key yet. Never commit a key to this r
 
 | Path | What it is |
 | --- | --- |
-| `index.html`, `css/styles.css` | The page and its styles |
-| `js/main.js` | Scroll-driven intro, floor and room picker, room tour overlay |
+| `index.html`, `css/home.css`, `js/home.js` | The home page listing the five properties |
+| `assets/covers/` | Its pictures: stills taken from the walk-throughs |
+| `property.html`, `css/property.css`, `js/property.js` | The page of a demonstration listing |
+| `js/properties.js` | The three demonstration listings and their photo sets, as data |
+| `js/plan.js` | Builds a walkable interior and its roof from such a description |
+| `js/fittings.js` | Shared finishes and built fittings: bed, kitchen, table, wardrobe, vanity with a real mirror, shower, bath, stairs, railing, lamps |
+| `hotel.html`, `css/styles.css` | The hotel page and the shared base styles |
+| `js/main.js` | Hotel page: scroll-driven intro, floor and room picker, room tour overlay |
 | `js/exterior.js` | The hotel, the city around it, sky and ground |
-| `js/viewer.js` | Interior viewer: cutaway, walking, the real surroundings and sun outside; optional light probes, contact shade and outdoor shadows |
+| `js/viewer.js` | Interior viewer: cutaway, walking, several storeys joined by stairs, the real surroundings or open ground and sun outside; optional light probes, contact shade and outdoor shadows |
 | `js/interior-deluxe.js`, `js/interior-eastgate.js` | The hotel room and the East Gate flat, as builders for the viewer |
 | `js/kit.js` | Shared helpers for building interiors |
 | `js/models.js` | Loads glTF furniture and sets it down by its size in metres |
-| `js/panorama.js` | 360° photographs behind the glass, faded by time of day |
+| `js/panorama.js` | 360° photographs behind the glass, faded by time of day; a set with few shots is tinted towards the hour's light |
 | `js/grounds.js` | The courtyard: paving, lawns, paths, parking, cars, trees, lamp posts |
 | `js/daylight.js`, `js/daybar.js` | Sun position and sky for Skopje; the time-of-day bar |
 | `showroom.html`, `css/showroom.css`, `js/showroom.js` | The apartment presentation |
@@ -130,10 +167,12 @@ photographs, not pictures of the real buildings.
   community), or Google when a key is set
 - Textures: Poly Haven and ambientCG, CC0
 - 3D models and light probes: Poly Haven (CC0) and the Khronos glTF Sample Assets. The sofa
-  ("GlamVelvetSofa") is © 2021 Wayfair, LLC, CC BY 4.0, shown unchanged in its grey variant;
+  ("GlamVelvetSofa") is © 2021 Wayfair, LLC, CC BY 4.0, shown unchanged in its grey and
+  champagne variants;
   the full list is in `assets/models/CREDITS.txt`
-- 360° photographs: Poly Haven (CC0), by Greg Zaal, Jarod Guest and Rico Cilliers; list in
+- 360° photographs: Poly Haven (CC0), by Greg Zaal, Jarod Guest, Rico Cilliers, Andreas Mischok
+  and Dimitrios Savva; list in
   `assets/panoramas/CREDITS.txt`
-- three.js (MIT), ez-tree by Daniel Greenheck (MIT) and Leaflet (BSD 2-Clause), licence files
+- three.js (MIT, with its Reflector add-on for the mirrors), ez-tree by Daniel Greenheck (MIT) and Leaflet (BSD 2-Clause), licence files
   in `vendor/`
 - Fonts: Instrument Serif, DM Sans and Marcellus, SIL Open Font License, licence files in `vendor/fonts/`

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Property walk-through (demonstration)</title>
+  <meta name="description" content="Walk through a property in 3D, change the time of day and see a view through its windows.">
+  <meta name="theme-color" content="#1b1d21">
+  <link rel="preload" href="vendor/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/showroom.css">
+  <link rel="stylesheet" href="css/property.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body class="showroom property">
+  <main class="sr" id="sr">
+    <canvas class="sr-canvas" id="tour" aria-label="3D model of the property. Drag to look around, click the floor to walk."></canvas>
+
+    <header class="sr-top">
+      <div class="sr-brand">
+        <a class="pp-back" href="index.html">All properties</a>
+        <h1 id="title"></h1>
+        <p id="subtitle"></p>
+      </div>
+      <div id="daybar"></div>
+    </header>
+
+    <section class="sr-sheet" id="sheet" data-kind="apartment" hidden aria-labelledby="sheet-title"></section>
+
+    <div class="sr-inside" id="inside">
+      <p class="sr-hint" id="hint"></p>
+      <div class="sr-views sr-outside" id="outside" role="group" aria-label="What is shown outside the windows"></div>
+      <div class="sr-views" id="views" role="group" aria-label="Places to stand in the property"></div>
+      <div class="sr-views pp-tools" id="tools" role="group" aria-label="Ways to see the property"></div>
+    </div>
+
+    <p class="sr-credit" id="credit"></p>
+    <div class="sr-loading" id="loading">Furnishing the rooms</div>
+  </main>
+  <script type="module" src="js/property.js"></script>
+</body>
+</html>

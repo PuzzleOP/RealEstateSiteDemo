@@ -22,7 +22,7 @@ const types = {
   '.ico': 'image/x-icon',
 };
 
-const served = ['index.html', 'showroom.html', 'css', 'js', 'data', 'vendor', 'assets'];
+const served = ['index.html', 'hotel.html', 'showroom.html', 'property.html', 'css', 'js', 'data', 'vendor', 'assets'];
 
 createServer(async (req, res) => {
   try {

@@ -56,6 +56,9 @@
   background: linear-gradient(rgba(20, 22, 25, 0.86), rgba(20, 22, 25, 0));
 }
 .sr-brand h1 { font-size: 2rem; line-height: 1; }
+.pp-back { display: inline-block; margin-bottom: 0.3rem; font-size: var(--step--1); color: var(--mist); pointer-events: auto; text-underline-offset: 0.2em; }
+.pp-back:hover { color: var(--chalk); }
+.pp-back::before { content: '\2190\00a0'; }
 .sr-brand p { margin-top: 0.25rem; font-size: var(--step--1); color: var(--mist); }
 .showroom .daybar { flex: 1 1 36rem; pointer-events: auto; background: rgba(27, 29, 33, 0.8); border-color: var(--line); }
 .showroom .daybar-preset[aria-pressed='true'] { background: var(--sun); color: var(--coal); }

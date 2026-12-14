@@ -1,0 +1,70 @@
+/* The home page: five listings and one large picture of whichever is under the hand.
+   Coal like the walk-throughs it leads to; each listing brings the colour of its setting. */
+
+.home {
+  --coal: #1b1d21;
+  --coal-soft: #25282d;
+  --chalk: #f6f5f1;
+  --mist: #b9bcc3;
+  --line: rgba(246, 245, 241, 0.16);
+  background: var(--coal);
+  color: var(--chalk);
+}
+.home :focus-visible { outline: 2px solid var(--chalk); outline-offset: 4px; }
+
+.hm-head { padding: clamp(2.2rem, 1rem + 5vw, 5.5rem) var(--gutter) clamp(1.6rem, 1rem + 2vw, 3rem); }
+.hm-head h1 { max-width: 14ch; font-size: var(--step-3); line-height: 0.95; }
+.hm-head p { max-width: 54ch; margin-top: 1.4rem; font-size: var(--step-1); line-height: 1.45; color: var(--mist); }
+
+.hm-stage { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(1.5rem, 4vw, 4.5rem); align-items: start; padding: 0 var(--gutter); }
+.hm-list { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
+
+.hm-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: 'kind price' 'name name' 'facts go';
+  gap: 0.15rem 1.5rem;
+  align-items: baseline;
+  padding: 1.35rem 0 1.45rem 1.4rem;
+  border-top: 1px solid var(--line);
+  text-decoration: none;
+}
+.hm-item::before { content: ''; position: absolute; left: 0; top: 1.5rem; bottom: 1.5rem; width: 3px; background: var(--accent); transform: scaleY(0); transform-origin: top; transition: transform 0.25s; }
+.hm-item.is-on::before { transform: scaleY(1); }
+.hm-item img { display: none; }
+.hm-kind { grid-area: kind; font-size: var(--step--1); color: var(--accent); }
+.hm-price { grid-area: price; font-size: var(--step--1); color: var(--mist); text-align: right; }
+.hm-name { grid-area: name; font-family: var(--display); font-size: clamp(2rem, 1.3rem + 2.2vw, 3.3rem); line-height: 1.02; letter-spacing: -0.015em; }
+.hm-facts { grid-area: facts; margin-top: 0.35rem; font-size: var(--step--1); color: var(--mist); }
+.hm-go { grid-area: go; font-size: var(--step--1); font-weight: 500; text-decoration: underline; text-underline-offset: 0.25em; opacity: 0; transition: opacity 0.2s; }
+.hm-item.is-on .hm-go { opacity: 1; }
+
+.hm-preview { position: sticky; top: 1.5rem; margin: 0; }
+.hm-frame { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 2px; background: var(--coal-soft); }
+.hm-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.45s; }
+.hm-frame img.is-on { opacity: 1; }
+.hm-preview figcaption { margin-top: 0.6rem; font-size: 0.8rem; color: var(--mist); }
+
+.hm-does { padding: clamp(3.5rem, 2rem + 6vw, 7rem) var(--gutter) clamp(2.5rem, 2rem + 3vw, 5rem); }
+.hm-does h2 { font-size: var(--step-2); }
+.hm-does dl { margin: 2rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 2rem clamp(1.5rem, 4vw, 4rem); }
+.hm-does dt { font-family: var(--display); font-size: 1.55rem; line-height: 1.1; }
+.hm-does dd { margin: 0.5rem 0 0; max-width: 46ch; font-size: var(--step--1); line-height: 1.6; color: var(--mist); }
+
+.hm-foot { padding: 1.6rem var(--gutter) 2.2rem; border-top: 1px solid var(--line); display: grid; gap: 0.5rem; font-size: 0.8rem; line-height: 1.55; color: var(--mist); }
+.hm-foot p { max-width: 96ch; }
+
+@media (max-width: 900px) {
+  /* No hovering on a phone: every listing carries its own picture. */
+  .hm-stage { grid-template-columns: 1fr; }
+  .hm-preview { display: none; }
+  .hm-item { grid-template-areas: 'img img' 'kind price' 'name name' 'facts facts' 'go go'; padding: 1.3rem 0 1.5rem; }
+  .hm-item::before { display: none; }
+  .hm-item img { display: block; grid-area: img; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; margin-bottom: 0.9rem; border-radius: 2px; }
+  .hm-go { margin-top: 0.6rem; opacity: 1; color: var(--accent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-item::before, .hm-go, .hm-frame img { transition: none; }
+}

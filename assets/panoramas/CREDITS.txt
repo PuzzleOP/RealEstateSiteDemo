@@ -12,3 +12,8 @@ lake/dusk: "qwantani_dusk_2" by Greg Zaal, Jarod Guest, https://polyhaven.com/a/
 lake/night: "qwantani_night" by Greg Zaal, Jarod Guest, https://polyhaven.com/a/qwantani_night
 bay/dawn: "signal_hill_dawn" by Greg Zaal, Rico Cilliers, https://polyhaven.com/a/signal_hill_dawn
 bay/sunrise: "signal_hill_sunrise" by Greg Zaal, Rico Cilliers, https://polyhaven.com/a/signal_hill_sunrise
+beach/dawn: "blouberg_sunrise_1" by Greg Zaal, Rico Cilliers, https://polyhaven.com/a/blouberg_sunrise_1
+beach/sunrise: "umhlanga_sunrise" by Greg Zaal, https://polyhaven.com/a/umhlanga_sunrise
+beach/day: "spiaggia_di_mondello" by Andreas Mischok, https://polyhaven.com/a/spiaggia_di_mondello
+alps/day: "lago_disola" by Andreas Mischok, https://polyhaven.com/a/lago_disola
+garden/day: "suburban_garden" by Dimitrios Savva, Jarod Guest, https://polyhaven.com/a/suburban_garden

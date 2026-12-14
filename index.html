@@ -3,272 +3,118 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Limak Skopje Luxury Hotel, concept site</title>
-  <meta name="description" content="Walk up to the Limak Skopje Luxury Hotel beside Diamond Mall, choose a floor and a room on the building, and step inside a Deluxe Room in 3D.">
-  <meta name="theme-color" content="#202725">
+  <title>Five properties you can walk through (demonstration)</title>
+  <meta name="description" content="A beach house, a house on two floors, a cabin, a hotel room and an apartment, each as a 3D walk-through in the browser with the time of day and the view outside.">
+  <meta name="theme-color" content="#1b1d21">
   <link rel="preload" href="vendor/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="vendor/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="css/styles.css">
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "./vendor/three/three.module.js",
-        "three/addons/": "./vendor/three/addons/",
-        "leaflet": "./vendor/leaflet/leaflet-src.esm.js"
-      }
-    }
-  </script>
+  <link rel="stylesheet" href="css/home.css">
 </head>
-<body>
-  <a class="skip-link" href="#rooms">Skip to rooms and suites</a>
-
-  <header class="masthead" id="masthead">
-    <a class="wordmark" href="#top" aria-label="Limak Skopje Luxury Hotel, back to top">
-      <span class="wordmark-main">Limak Skopje</span>
-      <span class="wordmark-sub">Luxury Hotel</span>
-    </a>
-    <nav class="masthead-nav" aria-label="Sections">
-      <a href="#top" data-jump="picker">Choose a room</a>
-      <a href="#rooms">Rooms</a>
-      <a href="#venues">Dining and spa</a>
-      <a href="#meetings">Meetings</a>
-      <a href="#location">Location</a>
-    </nav>
-    <a class="button button-line masthead-book" href="https://limakhotels.com/skopje" target="_blank" rel="noopener">Book on limakhotels.com</a>
-  </header>
-
-  <section class="stage-track" id="top" aria-label="The hotel in 3D">
-    <div class="stage" id="stage">
-      <canvas id="exterior" class="stage-canvas" aria-label="3D model of the hotel among the buildings of Centar. Use the floor buttons to choose a floor and a room."></canvas>
-      <div class="stage-shade" aria-hidden="true"></div>
-      <div class="map-labels" id="map-labels" aria-hidden="true"></div>
-
-      <div class="hero-copy" id="hero-copy">
-        <p class="label">Centar, Skopje, beside Diamond Mall</p>
-        <h1><span class="h-caps">The crown of</span> <em>Skopje.</em></h1>
-        <p class="hero-lede">146 rooms and suites between Vodno mountain and the city centre. <br>Walk up to the hotel, choose a floor, step into a room.</p>
-        <p class="hero-hint">Scroll to walk up to the hotel, or pick a floor now</p>
-      </div>
-
-      <div class="counter" id="counter" aria-hidden="true">
-        <span class="label">Level</span>
-        <span class="counter-number" id="counter-number">G</span>
-        <span class="counter-title" id="counter-title">Lobby level</span>
-        <span class="counter-what" id="counter-what">Reception and Crocus Bar</span>
-      </div>
-
-      <div class="picker-prompt" id="picker-prompt">
-        <p class="label">01 / Floor</p>
-        <h2>Choose <em>a floor.</em></h2>
-        <p class="prompt-text">Point at the building and click a floor, or use the numbers on the right. Drag sideways to walk around the hotel.</p>
-      </div>
-
-      <aside class="lift is-on" id="lift" aria-label="Floors of the hotel">
-        <span class="lift-caption">Floor</span>
-        <div class="lift-buttons" id="lift-buttons"></div>
-      </aside>
-
-      <section class="floor-panel" id="floor-panel" aria-live="polite" hidden></section>
-
-      <div class="tooltip" id="tooltip" role="status" hidden></div>
-
-      <button class="button button-line skip-intro" id="skip-intro" type="button">Skip to floor selection</button>
-      <p class="stage-credit" id="stage-credit"></p>
-
-      <p class="stage-fallback" id="stage-fallback" hidden>The 3D building needs WebGL, which this browser has turned off. The rooms, venues and map below work without it.</p>
-    </div>
-  </section>
-
+<body class="home">
+  <a class="skip-link" href="#list">Skip to the properties</a>
   <main>
-    <section class="band band-paper" id="rooms">
-      <div class="band-inner">
-        <div class="band-head">
-          <p class="label">Rooms and suites</p>
-          <h2>Your room. <em>Your view.</em></h2>
-          <p class="band-lede">Every room has soundproof windows, a pillow menu and free access to the spa and gym. The south side looks to Vodno, the north side to the city.</p>
+    <header class="hm-head">
+      <h1>Five properties you can walk through</h1>
+      <p>Each one opens in the browser as a furnished 3D model. Stand in a room, walk to the next, move the clock from sunrise to night and see what is outside the window.</p>
+    </header>
+
+    <section class="hm-stage" aria-label="The properties">
+      <ol class="hm-list" id="list">
+        <li>
+          <a class="hm-item" href="property.html?p=beach-house" data-cover="beach-house" style="--accent: #58b3c4">
+            <img src="assets/covers/beach-house.jpg" alt="" width="1001" height="625" loading="lazy">
+            <span class="hm-kind">Beach house</span>
+            <span class="hm-name">Casa Marea</span>
+            <span class="hm-price">€ 640,000</span>
+            <span class="hm-facts">84 m², two bedrooms, a deck on the sand</span>
+            <span class="hm-go">Walk through it</span>
+          </a>
+        </li>
+        <li>
+          <a class="hm-item" href="property.html?p=family-house" data-cover="family-house" style="--accent: #9bbf6a">
+            <img src="assets/covers/family-house.jpg" alt="" width="1001" height="625" loading="lazy">
+            <span class="hm-kind">House on two floors</span>
+            <span class="hm-name">Garden House</span>
+            <span class="hm-price">€ 420,000</span>
+            <span class="hm-facts">138 m², three bedrooms, stairs you can climb</span>
+            <span class="hm-go">Walk through it</span>
+          </a>
+        </li>
+        <li>
+          <a class="hm-item" href="property.html?p=cabin" data-cover="cabin" style="--accent: #e0805c">
+            <img src="assets/covers/cabin.jpg" alt="" width="1172" height="732" loading="lazy">
+            <span class="hm-kind">Cabin</span>
+            <span class="hm-name">Pine Lake Cabin</span>
+            <span class="hm-price">€ 185,000</span>
+            <span class="hm-facts">48 m², one bedroom, a wood stove and a porch</span>
+            <span class="hm-go">Walk through it</span>
+          </a>
+        </li>
+        <li>
+          <a class="hm-item" href="hotel.html" data-cover="hotel-room" style="--accent: #d2b182">
+            <img src="assets/covers/hotel-room.jpg" alt="" width="1001" height="625" loading="lazy">
+            <span class="hm-kind">Hotel room</span>
+            <span class="hm-name">Deluxe Room 309</span>
+            <span class="hm-price">Limak Skopje</span>
+            <span class="hm-facts">31 m², and the whole hotel to pick a room from</span>
+            <span class="hm-go">Open the hotel</span>
+          </a>
+        </li>
+        <li>
+          <a class="hm-item" href="showroom.html" data-cover="apartment" style="--accent: #f2c230">
+            <img src="assets/covers/apartment.jpg" alt="" width="1001" height="625" loading="lazy">
+            <span class="hm-kind">Apartment</span>
+            <span class="hm-name">One-bedroom, type 2T1</span>
+            <span class="hm-price">East Gate Living</span>
+            <span class="hm-facts">51.6 m², chosen on the building it stands in</span>
+            <span class="hm-go">Open the building</span>
+          </a>
+        </li>
+      </ol>
+
+      <figure class="hm-preview" id="preview" aria-hidden="true">
+        <div class="hm-frame">
+          <img data-cover="beach-house" class="is-on" src="assets/covers/beach-house.jpg" alt="" width="1001" height="625">
+          <img data-cover="family-house" src="assets/covers/family-house.jpg" alt="" width="1001" height="625">
+          <img data-cover="cabin" src="assets/covers/cabin.jpg" alt="" width="1172" height="732">
+          <img data-cover="hotel-room" src="assets/covers/hotel-room.jpg" alt="" width="1001" height="625">
+          <img data-cover="apartment" src="assets/covers/apartment.jpg" alt="" width="1001" height="625">
         </div>
-        <dl class="stats">
-          <div><dd>146</dd><dt>Rooms and suites</dt></div>
-          <div><dd>129</dd><dt>Deluxe Rooms</dt></div>
-          <div><dd>16</dd><dt>Suites</dt></div>
-          <div><dd>31 <span>to</span> 163 <span>m²</span></dd><dt>From the Deluxe Room to the Presidential Suite</dt></div>
-        </dl>
-        <table class="spec-table">
-          <thead>
-            <tr><th scope="col">Room</th><th scope="col">Size</th><th scope="col">Beds</th><th scope="col">Sleeps</th><th scope="col">View</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">Deluxe Room<span class="spec-note">Bedroom and bathroom. Walk through it in 3D.</span></th>
-              <td data-label="Size">31 m²</td><td data-label="Beds">One queen bed or twin beds</td><td data-label="Sleeps">2</td><td data-label="View">Mountain or city</td>
-            </tr>
-            <tr>
-              <th scope="row">Junior Deluxe Suite<span class="spec-note">Bedroom, living room, bathroom with shower and jacuzzi.</span></th>
-              <td data-label="Size">50 m²</td><td data-label="Beds">One queen bed and a sofa bed</td><td data-label="Sleeps">2 + 1</td><td data-label="View">Mountain</td>
-            </tr>
-            <tr>
-              <th scope="row">Senior Deluxe Suite<span class="spec-note">Bedroom with a connecting living room, two bathrooms.</span></th>
-              <td data-label="Size">55–62 m²</td><td data-label="Beds">One queen bed and a sofa bed</td><td data-label="Sleeps">2 + 1</td><td data-label="View">Mountain</td>
-            </tr>
-            <tr>
-              <th scope="row">Family Deluxe Suite<span class="spec-note">Bedroom, living room and a separate single room.</span></th>
-              <td data-label="Size">66 m²</td><td data-label="Beds">Queen bed, single bed and a sofa bed</td><td data-label="Sleeps">3 + 2</td><td data-label="View">Mountain</td>
-            </tr>
-            <tr>
-              <th scope="row">Presidential Suite<span class="spec-note">Two bedrooms, living room with dining and sitting area, two bathrooms, private jacuzzi.</span></th>
-              <td data-label="Size">163 m²</td><td data-label="Beds">One queen bed and two large twin beds</td><td data-label="Sleeps">4</td><td data-label="View">City</td>
-            </tr>
-          </tbody>
-        </table>
-        <div class="band-foot">
-          <p class="fine">Sizes and bed types as published on limakhotels.com. The hotel lists the Senior Deluxe Suite at both 55 m² and 62 m².</p>
-          <button class="button button-ink" type="button" data-jump="picker">Choose a room on the building</button>
-        </div>
-      </div>
+        <figcaption>A still from the walk-through, not a photograph.</figcaption>
+      </figure>
     </section>
 
-    <section class="band band-forest" id="venues">
-      <div class="band-inner">
-        <div class="band-head">
-          <p class="label">Dining, bars and spa</p>
-          <h2>From breakfast <em>to the roof.</em></h2>
-          <p class="band-lede">Breakfast facing the mountain, a bar on the roof for the evening, and a Turkish bath in between.</p>
+    <section class="hm-does" aria-labelledby="does-title">
+      <h2 id="does-title">What a walk-through does</h2>
+      <dl>
+        <div>
+          <dt>The clock moves</dt>
+          <dd>Drag the time bar or press “Play the day”. The sun comes round the rooms, the lamps come on at dusk and the view outside goes dark.</dd>
         </div>
-        <dl class="venue-list">
-          <div class="venue">
-            <dt>Restaurant Clover <span class="venue-where">Level 4</span></dt>
-            <dd>The main restaurant, serving breakfast and a selection of specialities, with Vodno outside the windows.
-              <span class="venue-hours">Sunday to Thursday 06:30–00:00, Friday and Saturday 06:30–01:00</span></dd>
-          </div>
-          <div class="venue">
-            <dt>Sky Lounge Bar <span class="venue-where">Rooftop</span></dt>
-            <dd>The bar on the roof of the hotel. Every guest staying at the hotel has access.
-              <span class="venue-hours">Sunday to Thursday 16:00–00:00, Friday and Saturday 16:00–01:00</span></dd>
-          </div>
-          <div class="venue">
-            <dt>Crocus Bar <span class="venue-where">Lobby level</span></dt>
-            <dd>The lobby bar, a few steps from reception.
-              <span class="venue-hours">Every day 08:00–24:00</span></dd>
-          </div>
-          <div class="venue">
-            <dt>Chiva Spa &amp; Fitness <span class="venue-where">In the hotel</span></dt>
-            <dd>Turkish baths, sauna and energising showers, plus a gym open to all hotel guests.
-              <span class="venue-hours">Every day 09:00–22:00</span></dd>
-          </div>
-        </dl>
-      </div>
-    </section>
-
-    <section class="band band-paper" id="meetings">
-      <div class="band-inner">
-        <div class="band-head">
-          <p class="label">Meetings and events</p>
-          <h2>Room for <em>750 guests.</em></h2>
-          <p class="band-lede">The Limra hall takes up to 750 guests and divides into three independent halls. Six smaller rooms sit alongside it.</p>
+        <div>
+          <dt>You walk, you are not flown</dt>
+          <dd>Click the floor or use the arrow keys. Walls and furniture stop you, and in the two-floor house the stairs take you up.</dd>
         </div>
-        <div class="table-scroll" tabindex="0" role="region" aria-label="Meeting room sizes and capacities">
-          <table class="spec-table spec-table-dense">
-            <thead>
-              <tr><th scope="col">Hall</th><th scope="col">Area</th><th scope="col">U-shape</th><th scope="col">Classroom</th><th scope="col">Banquet</th><th scope="col">Cocktail</th><th scope="col">Theatre</th></tr>
-            </thead>
-            <tbody>
-              <tr><th scope="row">Limra 1 + 2 + 3</th><td>683 m²</td><td>–</td><td>270</td><td>550</td><td>750</td><td>640</td></tr>
-              <tr><th scope="row">Limra 3</th><td>173 m²</td><td>30</td><td>45</td><td>80</td><td>110</td><td>90</td></tr>
-              <tr><th scope="row">Limra 1 and Limra 2</th><td>124 m²</td><td>15</td><td>25</td><td>40</td><td>55</td><td>60</td></tr>
-              <tr><th scope="row">Atlantis</th><td>97 m²</td><td>30</td><td>45</td><td>80</td><td>110</td><td>90</td></tr>
-              <tr><th scope="row">Arcadia</th><td>73 m²</td><td>15</td><td>25</td><td>40</td><td>55</td><td>60</td></tr>
-              <tr><th scope="row">Lara</th><td>73 m²</td><td>15</td><td>25</td><td>40</td><td>55</td><td>60</td></tr>
-              <tr><th scope="row">Cyprus</th><td>53 m²</td><td>12</td><td>18</td><td>–</td><td>30</td><td>25</td></tr>
-              <tr><th scope="row">Eurasia</th><td>53 m²</td><td>12</td><td>18</td><td>–</td><td>30</td><td>25</td></tr>
-              <tr><th scope="row">Yalova and Ambassadore, VIP</th><td>21 m²</td><td colspan="5">Block table for 10</td></tr>
-            </tbody>
-          </table>
+        <div>
+          <dt>Something real behind the glass</dt>
+          <dd>The windows show 360° photographs taken at several hours of the day. Here they are sample places; for a real listing it would be a drone photograph from the plot or the floor itself. The hotel and the apartment show the actual streets around them.</dd>
         </div>
-        <p class="fine">Capacities as published on limakhotels.com.</p>
-      </div>
-    </section>
-
-    <section class="band band-linen" id="location">
-      <div class="band-inner">
-        <div class="band-head">
-          <p class="label">Location</p>
-          <h2>In Centar, <em>beside Diamond Mall.</em></h2>
-          <p class="band-lede">The hotel is part of Diamond of Skopje, the block that also holds Diamond Mall, offices and four residential buildings. The map shows the Municipality of Centar and the building footprints around the hotel.</p>
+        <div>
+          <dt>A tour that runs itself</dt>
+          <dd>In the two houses and the cabin, one button visits every room in turn and looks slowly round each, for a screen in a sales office or a visitor who would rather watch.</dd>
         </div>
-        <div class="map-wrap">
-          <div class="map" id="map" role="application" aria-label="Map of the Municipality of Centar with the hotel marked"></div>
-          <div class="map-side">
-            <div class="map-buttons">
-              <button class="button button-toggle" type="button" id="map-hotel" aria-pressed="true">The hotel block</button>
-              <button class="button button-toggle" type="button" id="map-centar" aria-pressed="false">All of Centar</button>
-            </div>
-            <fieldset class="map-layers">
-              <legend class="label">Layers</legend>
-              <label><input type="checkbox" id="layer-boundary" checked> <span class="swatch swatch-boundary"></span>Municipality of Centar boundary</label>
-              <label><input type="checkbox" id="layer-buildings" checked> <span class="swatch swatch-building"></span>Building footprints</label>
-            </fieldset>
-            <h3 class="label">From the hotel, in a straight line</h3>
-            <ul class="distance-list" id="distance-list"></ul>
-            <p class="fine">Skopje International Airport is 24 km away by the hotel's own figure.</p>
-            <p class="fine">For parcels, zoning and the detailed urban plans, open the municipality's own
-              <a href="https://gis.centar.gov.mk/NexusPublicPortal/PublicPortal/Map" target="_blank" rel="noopener">public GIS portal of Centar</a>.</p>
-          </div>
+        <div>
+          <dt>The plan and the model agree</dt>
+          <dd>In those three, the floor plan under “Details and plan” is drawn from the same description the 3D model is built from, with a still of every room beside it.</dd>
         </div>
-      </div>
+      </dl>
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="band-inner footer-grid">
-      <div>
-        <p class="footer-name">Limak Skopje <em>Luxury Hotel</em></p>
-        <address>
-          Jordan Mijalkov 31<br>1000 Skopje, North Macedonia<br>
-          <a href="tel:+38925518100">+389 2 551 8100</a><br>
-          <a href="mailto:skopje@limakhotels.com">skopje@limakhotels.com</a>
-        </address>
-        <p class="footer-book"><a class="button button-line" href="https://limakhotels.com/skopje" target="_blank" rel="noopener">Book on limakhotels.com</a></p>
-      </div>
-      <div class="footer-notes">
-        <p>This is an independent concept site. It is not the hotel's official website and takes no bookings.</p>
-        <p>Hotel facts come from limakhotels.com and limak.com.tr. The hotel does not publish its floor plans, so the room positions, room numbers and the 3D room layout here are an illustration built from its published room counts and photographs.</p>
-        <p>Map and building footprints © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Satellite imagery in the 3D views is credited on the view itself. Surface textures from <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a> and <a href="https://ambientcg.com" target="_blank" rel="noopener">ambientCG</a>, CC0.</p>
-      </div>
-    </div>
+  <footer class="hm-foot">
+    <p>This is a demonstration. The beach house, the family house and the cabin are invented and not for sale. The hotel and apartment pages are independent concept studies of real buildings in Skopje, not made by or for their owners.</p>
+    <p>Furniture models, materials and 360° photographs: Poly Haven (CC0). Sofa model © Wayfair, CC BY 4.0. Map data © OpenStreetMap contributors.</p>
   </footer>
-
-  <div class="tour" id="tour" role="dialog" aria-modal="true" aria-labelledby="tour-title" hidden>
-    <div class="tour-street" id="tour-street" aria-hidden="true" hidden></div>
-    <canvas class="tour-canvas" id="tour-canvas" aria-label="3D model of the Deluxe Room"></canvas>
-    <div class="tour-top">
-      <button class="button button-paper" type="button" id="tour-close">Back to the building</button>
-      <div class="tour-heading">
-        <p class="label">03 / Inside</p>
-        <h2 id="tour-title">Deluxe Room</h2>
-        <p id="tour-sub"></p>
-      </div>
-      <div class="tour-switches">
-        <div class="segmented" role="group" aria-label="How to view the room">
-          <button type="button" id="tour-cutaway" aria-pressed="true">Cutaway</button>
-          <button type="button" id="tour-walk" aria-pressed="false">Walk inside</button>
-        </div>
-        <div class="segmented" role="group" aria-label="What is outside the window">
-          <button type="button" id="tour-view-model" aria-pressed="true">Satellite view</button>
-          <button type="button" id="tour-view-street" aria-pressed="false">Street View</button>
-        </div>
-      </div>
-      <div id="tour-daybar"></div>
-    </div>
-    <div class="tour-bottom">
-      <p class="tour-hint" id="tour-hint"></p>
-      <div class="viewpoints" id="viewpoints" role="group" aria-label="Go to a place in the room"></div>
-    </div>
-    <section class="tour-note" id="tour-note" aria-live="polite" hidden></section>
-    <p class="tour-credit" id="tour-credit"></p>
-    <p class="tour-loading" id="tour-loading">Preparing the room</p>
-  </div>
-
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/home.js"></script>
 </body>
 </html>

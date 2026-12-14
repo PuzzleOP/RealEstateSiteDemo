@@ -1,8 +1,8 @@
 """Fetches the 360° photographs shown behind the windows in "Photo" mode.
 
-  python tools/fetch-panoramas.py [--cache DIR]
+  python tools/fetch-panoramas.py [--cache DIR] [--force]
 
-Source: Poly Haven (CC0), the tone-mapped 8k JPEG of each panorama. Each set is one place
+Source: Poly Haven (CC0), the tone-mapped 8k JPEG of each panorama. Most sets are one place
 photographed at several times of day. The photographer turned every shot so that the sun
 sits in the same part of the picture, so the shots of one place do not line up as they
 come: TURN below is how far each has to be rolled (as a fraction of the full circle) to
@@ -50,6 +50,18 @@ SETS = {
             'sunrise': ('signal_hill_sunrise', 0),
         },
     },
+    # Three different beaches, each with sand in front and the sea ahead; a third value is
+    # that shot's own FACE.
+    'beach': {
+        'face': 0.5,
+        'shots': {
+            'dawn': ('blouberg_sunrise_1', 0, 0.55),
+            'sunrise': ('umhlanga_sunrise', 0, 0.62),
+            'day': ('spiaggia_di_mondello', 0, 0.07),
+        },
+    },
+    'alps': {'face': 0.74, 'shots': {'day': ('lago_disola', 0)}},
+    'garden': {'face': 0.55, 'shots': {'day': ('suburban_garden', 0)}},
 }
 
 
@@ -79,6 +91,7 @@ def main():
     if '--cache' in sys.argv:
         cache = sys.argv[sys.argv.index('--cache') + 1]
     os.makedirs(cache, exist_ok=True)
+    force = '--force' in sys.argv  # write again the files that are already there
     catalogue = json.load(get('https://api.polyhaven.com/assets?t=hdris', 120))
     credits = ['360° photographs shown behind the windows in "Photo" mode. All from Poly Haven, CC0.',
                'They are sample views of other places, not the view from the apartment.', '']
@@ -86,16 +99,18 @@ def main():
     for name, spec in SETS.items():
         folder = os.path.join(OUT, name)
         os.makedirs(folder, exist_ok=True)
-        for shot, (asset, turn) in spec['shots'].items():
-            image = Image.open(original(asset, cache)).convert('RGB')
-            if image.size != (8192, 4096):
-                image = image.resize((8192, 4096), Image.LANCZOS)
-            roll = round((turn + 0.5 - spec['face']) * image.width) % image.width
-            image = ImageChops.offset(image, roll, 0)
+        for shot, (asset, turn, *own) in spec['shots'].items():
             big = os.path.join(folder, shot + '_8k.jpg')
             small = os.path.join(folder, shot + '_4k.jpg')
-            image.save(big, quality=80, optimize=True, progressive=True)
-            image.resize((4096, 2048), Image.LANCZOS).save(small, quality=80, optimize=True, progressive=True)
+            if force or not (os.path.exists(big) and os.path.exists(small)):
+                image = Image.open(original(asset, cache)).convert('RGB')
+                if image.size != (8192, 4096):
+                    image = image.resize((8192, 4096), Image.LANCZOS)
+                face = own[0] if own else spec['face']
+                roll = round((turn + 0.5 - face) * image.width) % image.width
+                image = ImageChops.offset(image, roll, 0)
+                image.save(big, quality=80, optimize=True, progressive=True)
+                image.resize((4096, 2048), Image.LANCZOS).save(small, quality=80, optimize=True, progressive=True)
             total += os.path.getsize(big) + os.path.getsize(small)
             authors = ', '.join(catalogue.get(asset, {}).get('authors', {}).keys()) or 'Poly Haven'
             credits.append(f'{name}/{shot}: "{asset}" by {authors}, https://polyhaven.com/a/{asset}')

@@ -28,6 +28,11 @@ POLYHAVEN = {
     'roof': 'gravel_concrete_02',
     'oak': 'oak_veneer_01',
     'asphalt': 'asphalt_02',
+    'planks': 'raw_plank_wall',
+    'plankfloor': 'plank_flooring_02',
+    'shiplap': 'white_planks_clean',
+    'deck': 'wood_floor_deck',
+    'parquet': 'herringbone_parquet',
 }
 AMBIENTCG = {
     'marble': 'Marble012',

@@ -3,7 +3,9 @@
 // lamp, and a marble bathroom behind a glass wall with blinds.
 import * as THREE from 'three';
 import { DIM, LEVELS } from './data.js';
-import { rng, tex, make, slab, rod, pleated, NOISE, standard as M, photo as P } from './kit.js';
+import { rng, tex, make, slab, rod, pleated, mirror as looking, NOISE, standard as M, photo as P } from './kit.js';
+import { place } from './models.js';
+import { finishes, FITTINGS } from './fittings.js';
 
 const W = 4.0; // room width (one facade bay)
 const D = 7.75; // depth, door wall (z = 0) to window wall
@@ -313,18 +315,12 @@ export function buildDeluxe() {
   }
   for (const z of [3.62, 5.78]) slab(room, W - 0.5, W - 0.05, 0.46, 0.52, z - 0.2, z + 0.2, mat.walnut);
 
-  // Bed.
-  slab(room, 1.92, W - 0.06, 0.12, 0.4, BZ - 0.83, BZ + 0.83, mat.taupe);
-  for (const [x, z] of [[2.0, BZ - 0.75], [2.0, BZ + 0.75], [W - 0.15, BZ - 0.75], [W - 0.15, BZ + 0.75]]) slab(room, x - 0.03, x + 0.03, 0, 0.12, z - 0.03, z + 0.03, mat.black);
-  slab(room, 1.95, W - 0.08, 0.4, 0.64, BZ - 0.8, BZ + 0.8, mat.linen);
-  slab(room, 1.93, 3.42, 0.56, 0.69, BZ - 0.84, BZ + 0.84, mat.linen);
-  slab(room, 3.3, 3.46, 0.6, 0.71, BZ - 0.84, BZ + 0.84, mat.linen);
-  const pillowGeo = new THREE.SphereGeometry(1, 20, 14);
-  for (const [x, z, s, tilt] of [[3.74, BZ - 0.4, 1, 0.55], [3.74, BZ + 0.4, 1, 0.55], [3.56, BZ - 0.4, 0.92, 0.3], [3.56, BZ + 0.4, 0.92, 0.3]]) {
-    const p = make(room, pillowGeo, mat.linen, x, 0.8 + (tilt > 0.5 ? 0.06 : 0), z);
-    p.scale.set(0.2 * s, 0.1 * s, 0.36 * s);
-    p.rotation.z = tilt;
-  }
+  // Bed: the made bed the other interiors use, its head against the walnut wall.
+  const bed = new THREE.Group();
+  bed.position.set(W - 0.07 - 1.0, 0.06, BZ);
+  bed.rotation.y = -Math.PI / 2;
+  room.add(bed);
+  FITTINGS.bed(bed, { w: 1.68, l: 2.0, head: false, base: 'linen', cover: ['#f4f1ea', '#e6dfd0'], bands: 5 }, finishes());
   // Rug under the foot of the bed.
   const rug = make(room, new THREE.PlaneGeometry(2.5, 2.9), mat.rug, 2.5, 0.006, BZ, { cast: false });
   rug.rotation.x = -Math.PI / 2;
@@ -362,15 +358,7 @@ export function buildDeluxe() {
   for (const [x, z] of [[-0.19, -0.19], [-0.19, 0.19], [0.19, -0.19], [0.19, 0.19]]) rod(chair, [x, 0.42, z], [x * 1.25, 0, z * 1.25], 0.016, mat.wood);
 
   // By the window: mustard armchair, side table, tripod lamp.
-  const arm = new THREE.Group();
-  arm.position.set(0.86, 0, 6.74);
-  arm.rotation.y = 0.62;
-  room.add(arm);
-  slab(arm, -0.36, 0.36, 0.2, 0.42, -0.34, 0.34, mat.mustard);
-  const armBack = slab(arm, -0.36, 0.36, 0.38, 0.86, -0.44, -0.28, mat.mustard);
-  armBack.rotation.x = -0.16;
-  for (const x of [-0.36, 0.36]) slab(arm, x - 0.06, x + 0.06, 0.3, 0.58, -0.36, 0.3, mat.mustard);
-  for (const [x, z] of [[-0.3, -0.3], [0.3, -0.3], [-0.3, 0.28], [0.3, 0.28]]) rod(arm, [x, 0.2, z], [x * 1.1, 0, z * 1.1], 0.014, mat.black);
+  place(room, 'SheenChair', { at: [0.86, 0, 6.74], turn: 0.62 + Math.PI, width: 0.78, variant: 'Mango Velvet' });
 
   const table = new THREE.Group();
   table.position.set(1.66, 0, 6.95);
@@ -429,8 +417,7 @@ export function buildDeluxe() {
   basinIn.scale.set(0.85, 1, 1.25);
   rod(room, [W - 0.07, 0.85, VZ], [W - 0.07, 1.12, VZ], 0.012, mat.chrome);
   rod(room, [W - 0.07, 1.12, VZ], [W - 0.22, 1.1, VZ], 0.01, mat.chrome);
-  const mirror = make(walls.E, new THREE.CircleGeometry(0.36, 48), mat.mirror, W - 0.022, 1.62, VZ, { cast: false });
-  mirror.rotation.y = -Math.PI / 2;
+  looking(walls.E, new THREE.CircleGeometry(0.36, 48), W - 0.022, 1.62, VZ, -Math.PI / 2);
   const ring = make(walls.E, new THREE.RingGeometry(0.36, 0.4, 64), mat.glowWhite, W - 0.02, 1.62, VZ, { cast: false, receive: false });
   ring.rotation.y = -Math.PI / 2;
   // Walk-in shower: white tray, glass screen, rain head.
